@@ -148,6 +148,12 @@ body.adding .addbar .inp{display:block}
 .addbtn:active{background:var(--btn);filter:brightness(1.2)}
 body.adding .addbtn{box-shadow:none;width:44px;height:44px}
 .addbar.typing .addbtn{filter:brightness(1.15)}
+.hdel{display:none;align-items:center;gap:4px;height:30px;min-width:30px;margin-top:2px;padding:0 6px;border:none;border-radius:8px;background:none;color:#fff;font-size:12px;cursor:pointer;flex:none}
+.hdel svg{width:18px;height:18px;fill:none;stroke:var(--dim);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.hdel:hover svg{stroke:#d0606a}
+.hdel.armed{background:#d0606a;padding:0 10px}
+.hdel.armed svg{stroke:#fff}
+@media (hover:hover) and (pointer:fine){.item:hover .hdel{display:flex}}
 </style>
 </head>
 <body>
@@ -165,7 +171,7 @@ body.adding .addbtn{box-shadow:none;width:44px;height:44px}
 <form class="addbar" id="addbar"><input class="inp" id="newtask" placeholder="New task" autocomplete="off" enterkeyhint="enter"><button class="ib addbtn" id="fab" type="button" aria-label="New task"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></form>
 <script>
 'use strict';
-const APP_VERSION='11';
+const APP_VERSION='12';
 // ── markdown format (same as Data Maker's todomd.js) ─────────────────────────
 const COLOR_TAG=/\s*<!--\s*c:(#[0-9a-fA-F]{3,8})\s*-->\s*$/;
 const ITEM=/^[-*+]\s+(?:\[([ xX])\]\s*)?(.*)$/;
@@ -249,7 +255,7 @@ if(!cfg.spaces){
 	const old=load('gtodo.data',null);
 	const onGh=!!(cfg.token&&cfg.repo);
 	const t=PRESETS.find((p)=>p.n===cfg.theme)||PRESETS[0];
-	cfg={v:2,theme:{h:t.h,s:t.s},active:id,spaces:[{id,name:onGh?'My list':'Phone',kind:onGh?'github':'local',repo:cfg.repo||'',token:cfg.token||'',path:cfg.path||'todo.md'}]};
+	cfg={v:2,theme:{h:t.h,s:t.s},active:id,spaces:[{id,name:onGh?'My list':'Local',kind:onGh?'github':'local',repo:cfg.repo||'',token:cfg.token||'',path:cfg.path||'todo.md'}]};
 	if(old)store('gtodo.data.'+id,old);
 	drop('gtodo.data');
 	store('gtodo.cfg',cfg);
@@ -296,7 +302,7 @@ function setStatus(kind,text){
 function showStatus(){
 	const on=linked();
 	document.getElementById('refresh').style.display=on?'':'none';
-	if(!on)return setStatus('ok','On this phone');
+	if(!on)return setStatus('ok','On this device');
 	if(saving===space().id)return setStatus('sync','Saving');
 	if(conflict)return setStatus('err','Conflict');
 	if(error)return setStatus(navigator.onLine?'err':'off',navigator.onLine?'Error':'Offline');
@@ -427,12 +433,24 @@ function itemRow(L,x,i){
 		h('div',{class:'txt',onclick:()=>itemSheet(st.cur,i)},
 			h('div',{class:'t'+(x.d?' done':'')},x.t),
 			x.desc?h('div',{class:'d'},x.desc):null),
+		hoverDelete(L,i),
 		h('div',{class:'grip','aria-label':'Drag to reorder'},svg(GRIP)));
 	if(x.c)row.style.setProperty('--tc',x.c);
 	const wrap=h('div',{class:'swipe','data-i':i},h('button',{class:'del','aria-label':'Delete task'},svg(BIN),'Delete'),row);
 	dragger(wrap,(from,to)=>{const [it]=L.items.splice(from,1);L.items.splice(to,0,it);changed();});
 	swiper(wrap,row,L,i);
 	return wrap;
+}
+
+// with a mouse: a bin shows on hover; first click arms it, second click deletes
+function hoverDelete(L,i){
+	const b=h('button',{type:'button',class:'hdel','aria-label':'Delete task',onclick:(e)=>{
+		e.stopPropagation();
+		if(!b.classList.contains('armed')){b.classList.add('armed');b.lastChild.textContent='Delete';return;}
+		L.items.splice(i,1);
+		changed();
+	},onmouseleave:()=>{b.classList.remove('armed');b.lastChild.textContent='';}},svg(BIN),h('span'));
+	return b;
 }
 
 // swipe right to uncover a Delete button, like iOS
@@ -550,9 +568,9 @@ function renderBanner(){
 	const add=(el)=>b.append(el);
 	if(conflict){
 		add(h('div',{class:'banner'},
-			h('div',null,'This space was changed on another device since this phone last synced. Which version do you want to keep?'),
+			h('div',null,'This space was changed on another device since this device last synced. Which version do you want to keep?'),
 			h('div',{class:'row'},
-				h('button',{class:'btn main',onclick:()=>{st.sha=conflict.sha;conflict=null;persist();push();}},'Keep this phone\'s list'),
+				h('button',{class:'btn main',onclick:()=>{st.sha=conflict.sha;conflict=null;persist();push();}},'Keep this device\'s list'),
 				h('button',{class:'btn',onclick:()=>{st.lists=conflict.lists.length?conflict.lists:DEFAULT_LISTS();st.sha=conflict.sha;st.dirty=false;conflict=null;persist();refreshAll();}},'Use the other one'))));
 		return;
 	}
@@ -686,7 +704,7 @@ function spacesSheet(){
 		h('div',{class:'menus'},cfg.spaces.map((sp)=>h('button',{class:'menurow'+(sp.id===cfg.active?' on':''),onclick:()=>{close();switchSpace(sp.id);}},
 			kindIcon(sp),
 			h('span',null,sp.name),
-			h('span',{class:'small'},sp.kind==='github'?(sp.repo||'GitHub'):'This phone'),
+			h('span',{class:'small'},sp.kind==='github'?(sp.repo||'GitHub'):'This device'),
 			sp.id===cfg.active?svg(CHECK,'ok'):null))),
 		h('div',{class:'row2'},
 			h('button',{class:'btn',onclick:()=>{close();manageSpaces(spacesSheet);}},'Manage'),
@@ -694,8 +712,8 @@ function spacesSheet(){
 }
 function manageSpaces(back){
 	const close=sheet({title:'Spaces',back},
-		h('div',{class:'small'},'Each space is its own set of lists: one kept on this phone, or one synced with a GitHub repo, for example a private one for you and a shared one for the household.'),
-		h('div',{class:'menus'},cfg.spaces.map((sp)=>menuRow(sp.name,sp.kind==='github'?(sp.repo||'GitHub'):'This phone',()=>{close();spaceEditor(sp,()=>manageSpaces(back));},kindIcon(sp),sp.id===cfg.active?'on':''))),
+		h('div',{class:'small'},'Each space is its own set of lists: one kept on this device, or one synced with a GitHub repo, for example a private one for you and a shared one for the household.'),
+		h('div',{class:'menus'},cfg.spaces.map((sp)=>menuRow(sp.name,sp.kind==='github'?(sp.repo||'GitHub'):'This device',()=>{close();spaceEditor(sp,()=>manageSpaces(back));},kindIcon(sp),sp.id===cfg.active?'on':''))),
 		h('div',{class:'row2'},h('button',{class:'btn main',onclick:()=>{close();spaceEditor(null,()=>manageSpaces(back));}},'New space')));
 }
 function spaceEditor(sp,back){
@@ -716,7 +734,7 @@ function spaceEditor(sp,back){
 	const seg=h('div',{class:'seg'});
 	const paint=()=>{
 		seg.replaceChildren(
-			h('button',{type:'button',class:kind==='local'?'on':'',onclick:()=>{kind='local';paint();}},svg(PHONE),'This phone'),
+			h('button',{type:'button',class:kind==='local'?'on':'',onclick:()=>{kind='local';paint();}},svg(PHONE),'This device'),
 			h('button',{type:'button',class:kind==='github'?'on':'',onclick:()=>{kind='github';paint();}},svg(CLOUD),'GitHub'));
 		ghBox.style.display=kind==='github'?'':'none';
 	};
@@ -729,7 +747,7 @@ function spaceEditor(sp,back){
 		ghBox,
 		h('div',{class:'row2'},
 			!isNew&&cfg.spaces.length>1?h('button',{type:'button',class:'btn danger',onclick:()=>{
-				if(!confirm('Delete the space '+sp.name+'? Its tasks on this phone are removed. Files on GitHub are not touched.'))return;
+				if(!confirm('Delete the space '+sp.name+'? Its tasks on this device are removed. Files on GitHub are not touched.'))return;
 				cfg.spaces=cfg.spaces.filter((x)=>x!==sp);
 				drop('gtodo.data.'+sp.id);
 				const wasActive=cfg.active===sp.id;
@@ -742,7 +760,7 @@ function spaceEditor(sp,back){
 			h('button',{type:'submit',class:'btn main'},isNew?'Create':'Save')));
 	function save(){
 				const v={
-					name:name.value.trim()||(kind==='github'?'GitHub':'Phone'),
+					name:name.value.trim()||(kind==='github'?'GitHub':'Local'),
 					kind,
 					repo:repo.value.trim().replace(/^https?:\/\/github\.com\//,'').replace(/\.git$/,'').replace(/\/$/,''),
 					token:token.value.trim(),
