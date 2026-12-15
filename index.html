@@ -19,7 +19,9 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--text);font:600 15px Hahmlet,Georgia,serif}
 button,input,textarea,select{font:inherit;color:inherit}
-body{padding:calc(env(safe-area-inset-top) + 8px) 12px calc(env(safe-area-inset-bottom) + 84px);overflow-x:hidden}
+body{padding:0 12px calc(env(safe-area-inset-bottom) + 84px);overflow-x:hidden}
+.top{position:sticky;top:0;z-index:10;margin:0 -12px 10px;padding:calc(env(safe-area-inset-top) + 8px) 12px 4px;background:var(--sheet);border-bottom:2px solid var(--card);border-radius:0 0 18px 18px;box-shadow:0 6px 16px rgba(0,0,0,.25)}
+.tab .chev{width:12px;height:12px;fill:none;stroke:var(--accent2);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;margin-left:-2px}
 header{display:flex;align-items:center;gap:8px;margin-bottom:10px}
 h1{margin:0;flex:1;font:800 20px Hahmlet,serif;letter-spacing:.08em;text-transform:uppercase;color:var(--head)}
 .ib{width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;border-radius:11px;border:2px solid var(--edge);background:var(--card2);cursor:pointer;padding:0;flex:none}
@@ -34,8 +36,28 @@ h1{margin:0;flex:1;font:800 20px Hahmlet,serif;letter-spacing:.08em;text-transfo
 .tab{flex:none;display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 12px;border-radius:18px;border:2px solid var(--edge);background:var(--card);cursor:pointer;white-space:nowrap}
 .tab.on{background:var(--card3);border-color:var(--accent);color:var(--head)}
 .tab .n{font-size:11px;background:var(--bg);border-radius:9px;padding:1px 7px;color:var(--accent2)}
-.tab.add{color:var(--accent2);border-style:dashed;border-color:var(--card3);width:36px;justify-content:center;padding:0;font:700 18px Hahmlet,serif}
-.lhead{display:flex;align-items:center;gap:8px;margin:4px 0 8px}
+.tabrow{display:flex;align-items:center;gap:6px;padding-bottom:8px}
+.tabrow .tabs{flex:1;min-width:0;padding:2px 0;-webkit-mask:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
+.tabrow .tabs:after{content:"";flex:0 0 20px}
+.listsbtn{width:36px;height:36px;border-radius:10px}
+.listsbtn svg circle{fill:var(--head);stroke:none}
+.donehead{display:flex;align-items:center;gap:8px;margin:14px 0 8px;padding:4px;border:none;background:none;color:var(--dim);font:700 13px Hahmlet,serif;letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
+.donehead svg{width:16px;height:16px;fill:none;stroke:var(--dim);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;transition:transform .15s}
+.donehead.folded svg{transform:rotate(-90deg)}
+.donehead .n{font-size:11px;background:var(--card);border-radius:9px;padding:1px 7px;color:var(--accent2)}
+.srch{position:relative}.srch svg{position:absolute;left:12px;top:12px;width:20px;height:20px;fill:none;stroke:var(--dim);stroke-width:2;stroke-linecap:round}.srch .inp{padding-left:40px}
+.lrows{display:flex;flex-direction:column;gap:6px}
+.lrow{display:flex;align-items:center;gap:6px;min-height:48px;padding:0 4px 0 2px;border-radius:12px;border:2px solid var(--edge);background:var(--card);color:var(--head);cursor:pointer;position:relative}
+.lrow.on{border-color:var(--accent);background:var(--card2)}
+.lrow.drag{z-index:5;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+.lrow.shift{transition:transform .15s}
+.lrow .ln{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lrow .n{font-size:11px;background:var(--bg);border-radius:9px;padding:1px 7px;color:var(--accent2)}
+.pin{width:38px;height:38px;border:none;background:none;padding:8px;cursor:pointer;opacity:.35;flex:none}.pin.on{opacity:1}
+.pin svg{width:20px;height:20px;fill:none;stroke:var(--accent2);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.pin.on svg{fill:var(--accent2)}
+.lrow .grip.off{visibility:hidden}
+.lhead{display:flex;align-items:center;gap:8px;min-height:38px;margin:0 0 2px}
 .lhead h2{margin:0;flex:1;font:800 16px Hahmlet,serif;letter-spacing:.06em;text-transform:uppercase;color:var(--head);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tog{font-size:12px;height:30px;padding:0 10px;border-radius:15px;border:2px solid var(--edge);background:var(--card);cursor:pointer}
 .tog.on{background:var(--card2);color:var(--head)}
@@ -121,25 +143,29 @@ select.inp{appearance:none}
 body.adding .addbar{background:var(--bg);border-top-color:var(--card);pointer-events:auto}
 .addbar .inp{display:none}
 body.adding .addbar .inp{display:block}
-.addbtn{pointer-events:auto;box-shadow:0 4px 14px rgba(0,0,0,.4)}
-body.adding .addbtn{box-shadow:none}
-.addbar.typing .addbtn{background:var(--btn);border-color:var(--accent)}
+.addbtn{pointer-events:auto;width:48px;height:48px;border-radius:13px;background:var(--btn);border-color:var(--accent);box-shadow:0 4px 12px rgba(0,0,0,.35)}
+.addbtn svg{width:24px;height:24px;stroke:#fff;stroke-width:2.6}
+.addbtn:active{background:var(--btn);filter:brightness(1.2)}
+body.adding .addbtn{box-shadow:none;width:44px;height:44px}
+.addbar.typing .addbtn{filter:brightness(1.15)}
 </style>
 </head>
 <body>
+<div class="top">
 <header>
 	<button class="spacebtn" id="spacebtn" aria-label="Switch space"><span id="spacename">To-do</span><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
 	<span class="status" id="status"><span class="dot"></span><span></span></span>
 	<button class="ib" id="refresh" aria-label="Refresh"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg></button>
 	<button class="ib" id="settings" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
 </header>
+<div class="tabrow"><nav class="tabs" id="tabs"></nav><button class="ib listsbtn" id="listsbtn" aria-label="All lists"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2"/><circle cx="4.5" cy="12" r="1.2"/><circle cx="4.5" cy="18" r="1.2"/></svg></button></div>
+</div>
 <div id="banner"></div>
-<nav class="tabs" id="tabs"></nav>
 <main id="main"></main>
 <form class="addbar" id="addbar"><input class="inp" id="newtask" placeholder="New task" autocomplete="off" enterkeyhint="enter"><button class="ib addbtn" id="fab" type="button" aria-label="New task"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></form>
 <script>
 'use strict';
-const APP_VERSION='8';
+const APP_VERSION='11';
 // ── markdown format (same as Data Maker's todomd.js) ─────────────────────────
 const COLOR_TAG=/\s*<!--\s*c:(#[0-9a-fA-F]{3,8})\s*-->\s*$/;
 const ITEM=/^[-*+]\s+(?:\[([ xX])\]\s*)?(.*)$/;
@@ -232,7 +258,7 @@ if(!cfg.theme||typeof cfg.theme!=='object')cfg.theme={h:285,s:1};
 const saveCfg=()=>store('gtodo.cfg',cfg);
 const space=()=>cfg.spaces.find((x)=>x.id===cfg.active)||cfg.spaces[0];
 function loadData(id){
-	const d=Object.assign({lists:[],sha:'',dirty:false,rev:0,cur:0,hideDone:false},load('gtodo.data.'+id,{}));
+	const d=Object.assign({lists:[],sha:'',dirty:false,rev:0,cur:0,unpinned:[],folded:[]},load('gtodo.data.'+id,{}));
 	if(!d.lists.length)d.lists=DEFAULT_LISTS();
 	return d;
 }
@@ -373,26 +399,27 @@ const CLOUD='<path d="M7 19h10a4.5 4.5 0 0 0 .6-9 6 6 0 0 0-11.6 1.8A3.6 3.6 0 0
 const GRIP='<circle cx="9" cy="6" r="1.8"/><circle cx="15" cy="6" r="1.8"/><circle cx="9" cy="12" r="1.8"/><circle cx="15" cy="12" r="1.8"/><circle cx="9" cy="18" r="1.8"/><circle cx="15" cy="18" r="1.8"/>';
 const kindIcon=(sp)=>svg(sp.kind==='github'?CLOUD:PHONE,'ic');
 
+const PIN_ICON='<path d="M9 3h6l-1 6 4 4H6l4-4zM12 13v8"/>';
+const isPinned=(L)=>!st.unpinned.includes(L.title);
 function render(){
 	openSwipe=null;
 	document.getElementById('spacename').textContent=space().name;
 	const tabs=document.getElementById('tabs');
-	tabs.replaceChildren(...st.lists.map((L,li)=>h('button',{class:'tab'+(li===st.cur?' on':''),onclick:()=>{st.cur=li;persist();render();}},
-		L.title,h('span',{class:'n'},String(L.items.filter((x)=>!x.d).length)))),
-		h('button',{class:'tab add','aria-label':'New list',onclick:newList},'+'));
+	// pinned lists (and the open one) are tabs; tap a tab to open it, tap the open one again to edit it
+	tabs.replaceChildren(...st.lists.map((L,li)=>(li===st.cur||isPinned(L))?h('button',{class:'tab'+(li===st.cur?' on':''),'aria-label':li===st.cur?L.title+', list options':L.title,onclick:()=>{if(li===st.cur)return listSheet(li);st.cur=li;persist();render();}},
+		L.title,h('span',{class:'n'},String(L.items.filter((x)=>!x.d).length)),li===st.cur?svg('<path d="M6 9l6 6 6-6"/>','chev'):null):null).filter(Boolean));
 	const on=tabs.querySelector('.tab.on');
-	if(on)on.scrollIntoView({inline:'nearest',block:'nearest'});
+	if(on){const r=on.getBoundingClientRect(),b=tabs.getBoundingClientRect();if(r.right>b.right-36)tabs.scrollLeft+=r.right-b.right+36;else if(r.left<b.left)tabs.scrollLeft-=b.left-r.left+4;}
 	const main=document.getElementById('main');
 	const L=cur();
-	if(!L){main.replaceChildren(h('div',{class:'empty'},'No lists yet. Tap + to add one.'));return;}
-	const shown=L.items.map((x,i)=>({x,i})).filter((o)=>!(st.hideDone&&o.x.d));
-	const done=L.items.filter((x)=>x.d).length;
-	main.replaceChildren(
-		h('div',{class:'lhead'},
-			h('h2',null,L.title),
-			done?h('button',{class:'tog'+(st.hideDone?' on':''),onclick:()=>{st.hideDone=!st.hideDone;persist();render();}},st.hideDone?'Show done ('+done+')':'Hide done'):null,
-			h('button',{class:'ib','aria-label':'List options',onclick:()=>listSheet(st.cur)},svg('<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>'))),
-		shown.length?h('div',{class:'items',id:'items'},shown.map(({x,i})=>itemRow(L,x,i))):h('div',{class:'empty'},L.items.length?'Everything here is done.':'Nothing here yet. Tap + to add a task.'));
+	if(!L){main.replaceChildren(h('div',{class:'empty'},'No lists yet. Tap the list button at the top to add one.'));return;}
+	const open=L.items.map((x,i)=>({x,i})).filter((o)=>!o.x.d);
+	const done=L.items.map((x,i)=>({x,i})).filter((o)=>o.x.d);
+	const folded=st.folded.includes(L.title);
+	main.replaceChildren(...[
+		open.length?h('div',{class:'items',id:'items'},open.map(({x,i})=>itemRow(L,x,i))):h('div',{class:'empty'},done.length?'Everything here is done.':'Nothing here yet. Tap + to add a task.'),
+		done.length?h('button',{class:'donehead'+(folded?' folded':''),onclick:()=>{st.folded=folded?st.folded.filter((t)=>t!==L.title):st.folded.concat([L.title]);persist();render();}},svg('<path d="M6 9l6 6 6-6"/>'),'Done',h('span',{class:'n'},String(done.length))):null,
+		done.length&&!folded?h('div',{class:'items'},done.map(({x,i})=>itemRow(L,x,i))):null].filter(Boolean));
 }
 function itemRow(L,x,i){
 	const row=h('div',{class:'item'+(x.c?' tinted':'')},
@@ -403,7 +430,7 @@ function itemRow(L,x,i){
 		h('div',{class:'grip','aria-label':'Drag to reorder'},svg(GRIP)));
 	if(x.c)row.style.setProperty('--tc',x.c);
 	const wrap=h('div',{class:'swipe','data-i':i},h('button',{class:'del','aria-label':'Delete task'},svg(BIN),'Delete'),row);
-	dragger(wrap,L);
+	dragger(wrap,(from,to)=>{const [it]=L.items.splice(from,1);L.items.splice(to,0,it);changed();});
 	swiper(wrap,row,L,i);
 	return wrap;
 }
@@ -472,13 +499,15 @@ function swiper(wrap,row,L,i){
 	row.addEventListener('pointercancel',end);
 }
 
-// drag to reorder inside the current list
-function dragger(row,L){
+// drag a row by its grip to reorder it among its siblings; onMove(fromIndex,toIndex) uses each row's data-i
+function dragger(row,onMove){
 	const grip=row.querySelector('.grip');
+	grip.addEventListener('click',(e)=>e.stopPropagation());
 	grip.addEventListener('pointerdown',(e)=>{
 		e.preventDefault();
+		e.stopPropagation();
 		grip.setPointerCapture(e.pointerId);
-		const rows=[...document.querySelectorAll('#items .swipe')];
+		const rows=[...row.parentElement.children];
 		const me=rows.indexOf(row);
 		const boxes=rows.map((r)=>r.getBoundingClientRect());
 		const y0=e.clientY;
@@ -504,11 +533,8 @@ function dragger(row,L){
 			grip.removeEventListener('pointermove',move);
 			grip.removeEventListener('pointerup',up);
 			grip.removeEventListener('pointercancel',up);
-			if(to===me){rows.forEach((r)=>{r.style.transform='';r.classList.remove('shift','drag');});return;}
-			const from=+rows[me].dataset.i,target=+rows[to].dataset.i;
-			const [it]=L.items.splice(from,1);
-			L.items.splice(target,0,it);
-			changed();
+			rows.forEach((r)=>{r.style.transform='';r.classList.remove('shift','drag');});
+			if(to!==me)onMove(+rows[me].dataset.i,+rows[to].dataset.i);
 		};
 		grip.addEventListener('pointermove',move);
 		grip.addEventListener('pointerup',up);
@@ -585,7 +611,7 @@ function itemSheet(li,i){
 function listSheet(li){
 	const L=st.lists[li];
 	const name=h('input',{class:'inp',value:L.title});
-	const close=sheet('List',
+	const close=sheet('Edit list',
 		name,
 		h('div',{class:'row2'},
 			h('button',{class:'btn',disabled:li===0,onclick:()=>{st.lists.splice(li-1,0,st.lists.splice(li,1)[0]);st.cur=li-1;close();changed();}},'Move left'),
@@ -598,7 +624,53 @@ function listSheet(li){
 				close();
 				changed();
 			}},'Delete list'),
-			h('button',{class:'btn main',onclick:()=>{L.title=name.value.trim()||L.title;close();changed();}},'Save')));
+			h('button',{class:'btn main',onclick:()=>{renameList(L,name.value.trim()||L.title);close();changed();}},'Save')));
+}
+function renameList(L,t){
+	const re=(a)=>a.map((x)=>x===L.title?t:x);
+	st.unpinned=re(st.unpinned);
+	st.folded=re(st.folded);
+	L.title=t;
+}
+// every list: search, open, reorder, pin as a tab, add
+function allListsSheet(){
+	const q=h('input',{class:'inp',placeholder:'Search '+st.lists.length+(st.lists.length===1?' list':' lists'),autocomplete:'off'});
+	const rows=h('div',{class:'lrows'});
+	const fill=()=>{
+		const f=q.value.trim().toLowerCase();
+		rows.replaceChildren(...st.lists.map((L,li)=>{
+			if(f&&!L.title.toLowerCase().includes(f))return null;
+			const pinned=isPinned(L);
+			const r=h('div',{class:'lrow'+(li===st.cur?' on':''),'data-i':li,onclick:()=>{st.cur=li;persist();close();render();}},
+				h('span',{class:'grip'+(f?' off':''),'aria-label':'Drag to reorder'},svg(GRIP)),
+				h('span',{class:'ln'},L.title),
+				h('span',{class:'n'},String(L.items.filter((x)=>!x.d).length)),
+				h('button',{class:'pin'+(pinned?' on':''),'aria-label':pinned?'Unpin from tabs':'Pin as a tab',onclick:(e)=>{
+					e.stopPropagation();
+					st.unpinned=pinned?st.unpinned.concat([L.title]):st.unpinned.filter((t)=>t!==L.title);
+					persist();
+					render();
+					fill();
+				}},svg(PIN_ICON)));
+			if(!f)dragger(r,(from,to)=>{
+				const curL=st.lists[st.cur];
+				const [m]=st.lists.splice(from,1);
+				st.lists.splice(to,0,m);
+				st.cur=Math.max(0,st.lists.indexOf(curL));
+				changed();
+				fill();
+			});
+			return r;
+		}).filter(Boolean));
+		if(!rows.children.length)rows.append(h('div',{class:'empty'},'No list matches.'));
+	};
+	q.addEventListener('input',fill);
+	fill();
+	const close=sheet('All lists',
+		h('div',{class:'srch'},svg('<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>'),q),
+		h('button',{class:'btn main',onclick:()=>{close();newList();}},'+ New list'),
+		rows,
+		h('div',{class:'small'},'Tap a list to open it. Drag to reorder. Pinned lists show as tabs; unpinned ones only appear here.'));
 }
 function newList(){
 	const name=h('input',{class:'inp',placeholder:'List name'});
@@ -863,6 +935,7 @@ newtask.addEventListener('blur',()=>{setTimeout(()=>{if(!newtask.value.trim()&&d
 newtask.addEventListener('keydown',(e)=>{if(e.key==='Escape')closeAdd();});
 addbar.addEventListener('submit',(e)=>{e.preventDefault();addTask();});
 document.getElementById('spacebtn').addEventListener('click',spacesSheet);
+document.getElementById('listsbtn').addEventListener('click',allListsSheet);
 document.getElementById('refresh').addEventListener('click',()=>{error='';pull();});
 document.getElementById('settings').addEventListener('click',settingsSheet);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){pull();checkUpdate();}});
