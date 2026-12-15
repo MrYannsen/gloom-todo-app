@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="To-do">
+<meta name="theme-color" content="#1c1420">
+<link rel="apple-touch-icon" href="data:image/png;base64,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">
+<link rel="icon" href="data:image/png;base64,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">
+<title>Gloom To-do</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:#1c1420;color:#d9c9e0;font:600 15px Hahmlet,Georgia,serif}
+button,input,textarea,select{font:inherit;color:inherit}
+body{padding:calc(env(safe-area-inset-top) + 8px) 12px calc(env(safe-area-inset-bottom) + 84px)}
+header{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+h1{margin:0;flex:1;font:800 20px Hahmlet,serif;letter-spacing:.08em;text-transform:uppercase;color:#efe6c6}
+.ib{width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;border-radius:11px;border:2px solid #141214;background:#3a2843;cursor:pointer;padding:0;flex:none}
+.ib:active{background:#4a3156}
+.ib svg{width:20px;height:20px;fill:none;stroke:#efe6c6;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.status{display:flex;align-items:center;gap:6px;font-size:12px;color:#b9a6c2}
+.dot{width:9px;height:9px;border-radius:5px;background:#6a5470}
+.dot.ok{background:#8fd18f}.dot.sync{background:#e8c46a;animation:p 1s infinite}.dot.err{background:#d0606a}.dot.off{background:#e0913a}
+@keyframes p{50%{opacity:.35}}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 12px;border-radius:18px;border:2px solid #141214;background:#2a1d31;cursor:pointer;white-space:nowrap}
+.tab.on{background:#4a3156;border-color:#9a6aa6;color:#efe6c6}
+.tab .n{font-size:11px;background:#1c1420;border-radius:9px;padding:1px 7px;color:#c99ad6}
+.tab.add{color:#c99ad6;border-style:dashed;border-color:#4a3156;width:36px;justify-content:center;padding:0;font:700 18px Hahmlet,serif}
+.lhead{display:flex;align-items:center;gap:8px;margin:4px 0 8px}
+.lhead h2{margin:0;flex:1;font:800 16px Hahmlet,serif;letter-spacing:.06em;text-transform:uppercase;color:#efe6c6;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tog{font-size:12px;height:30px;padding:0 10px;border-radius:15px;border:2px solid #141214;background:#2a1d31;cursor:pointer}
+.tog.on{background:#3a2843;color:#efe6c6}
+.items{display:flex;flex-direction:column;gap:6px}
+.item{display:flex;align-items:flex-start;gap:8px;padding:8px 8px 8px 6px;border-radius:12px;border:2px solid #141214;background:#2a1d31;position:relative}
+.item.tinted{box-shadow:inset 6px 0 0 var(--tc);background:color-mix(in srgb,var(--tc) 16%,#2a1d31);padding-left:12px}
+.item.drag{z-index:5;box-shadow:0 8px 24px rgba(0,0,0,.5);border-color:#9a6aa6;transition:none}
+.item.shift{transition:transform .15s}
+.chk{width:30px;height:30px;flex:none;border:none;background:none;padding:3px;cursor:pointer}
+.chk i{display:block;width:24px;height:24px;border-radius:7px;border:2px solid #9a6aa6;background:#1c1420;position:relative}
+.chk.on i{background:#9a6aa6}
+.chk.on i:after{content:"";position:absolute;left:7px;top:2px;width:6px;height:12px;border:solid #1c1420;border-width:0 3px 3px 0;transform:rotate(45deg)}
+.txt{flex:1;min-width:0;padding-top:4px;cursor:pointer}
+.t{color:#efe6c6;font-weight:700;overflow-wrap:anywhere}
+.t.done{text-decoration:line-through;opacity:.55}
+.d{font-size:13px;color:#b9a6c2;white-space:pre-wrap;margin-top:3px;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.grip{width:30px;height:34px;flex:none;display:flex;align-items:center;justify-content:center;touch-action:none;cursor:grab;opacity:.6}
+.grip svg{width:16px;height:16px;fill:#b9a6c2}
+.empty{padding:26px 10px;text-align:center;color:#8d7894;font-size:13px}
+.addbar{position:fixed;left:0;right:0;bottom:0;display:flex;gap:8px;padding:10px 12px calc(env(safe-area-inset-bottom) + 10px);background:#1c1420;border-top:2px solid #2a1d31}
+.inp{width:100%;min-width:0;height:44px;padding:0 12px;border-radius:11px;border:2px solid #141214;background:#120c15;color:#efe6c6;font-size:16px}
+textarea.inp{height:auto;padding:10px 12px;resize:vertical;line-height:1.4}
+.inp:focus{outline:none;border-color:#7a3f86}
+.btn{height:44px;padding:0 16px;border-radius:11px;border:2px solid #141214;background:#3a2843;cursor:pointer;flex:none;color:#efe6c6}
+.btn.main{background:#7a3f86}
+.btn.danger{background:#4a2430}
+.btn:active{filter:brightness(1.2)}
+.banner{display:flex;flex-direction:column;gap:8px;padding:10px 12px;border-radius:12px;border:2px solid #e8c46a;background:rgba(232,196,106,.08);margin-bottom:10px;font-size:13px}
+.banner.err{border-color:#d0606a;background:rgba(208,96,106,.08)}
+.banner .row{display:flex;gap:8px;flex-wrap:wrap}
+.veil{position:fixed;inset:0;background:rgba(10,6,12,.6);display:flex;align-items:flex-end;z-index:50}
+.sheet{width:100%;max-height:92vh;overflow:auto;background:#241829;border-top:2px solid #4a3156;border-radius:18px 18px 0 0;padding:16px 14px calc(env(safe-area-inset-bottom) + 16px);display:flex;flex-direction:column;gap:12px}
+.sheet h3{margin:0;font:800 15px Hahmlet,serif;letter-spacing:.08em;text-transform:uppercase;color:#efe6c6}
+.lbl{font-size:12px;color:#b9a6c2;margin-bottom:-6px}
+.cols{display:flex;gap:8px;flex-wrap:wrap}
+.col{width:36px;height:36px;border-radius:10px;border:2px solid #141214;cursor:pointer;padding:0;background:#2a1d31;color:#b9a6c2}
+.col.on{outline:3px solid #efe6c6;outline-offset:1px}
+.row2{display:flex;gap:8px;flex-wrap:wrap}
+.row2 .btn{flex:1}
+select.inp{appearance:none}
+.small{font-size:12px;color:#8d7894;line-height:1.5}
+a{color:#c99ad6}
+</style>
+</head>
+<body>
+<header>
+	<h1>To-do</h1>
+	<span class="status" id="status"><span class="dot"></span><span></span></span>
+	<button class="ib" id="refresh" aria-label="Refresh"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg></button>
+	<button class="ib" id="settings" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+</header>
+<div id="banner"></div>
+<nav class="tabs" id="tabs"></nav>
+<main id="main"></main>
+<form class="addbar" id="addbar"><input class="inp" id="newtask" placeholder="New task" autocomplete="off" enterkeyhint="done"><button class="btn main" type="submit">Add</button></form>
+<script>
+'use strict';
+// ── markdown format (same as Data Maker's todomd.js) ─────────────────────────
+const COLOR_TAG=/\s*<!--\s*c:(#[0-9a-fA-F]{3,8})\s*-->\s*$/;
+const ITEM=/^[-*+]\s+(?:\[([ xX])\]\s*)?(.*)$/;
+function todoToMd(lists){
+	const out=['# To-do',''];
+	for(const L of lists){
+		out.push('## '+(L.title||'List').replace(/\n/g,' '));
+		for(const x of L.items){
+			out.push('- ['+(x.d?'x':' ')+'] '+(x.t||'').replace(/\n/g,' ')+(x.c?' <!--c:'+x.c+'-->':''));
+			if(x.desc)for(const l of x.desc.split('\n'))out.push('  '+l);
+		}
+		out.push('');
+	}
+	return out.join('\n');
+}
+function mdToTodo(text){
+	const lists=[];
+	let L=null,it=null,blanks=0;
+	const list=()=>{if(!L){L={title:'Inbox',items:[]};lists.push(L);}return L;};
+	for(const raw of String(text||'').replace(/\r/g,'').split('\n')){
+		if(!raw.trim()){if(it)blanks++;continue;}
+		const h=/^##\s+(.*)$/.exec(raw);
+		if(h){L={title:h[1].trim()||'List',items:[]};lists.push(L);it=null;blanks=0;continue;}
+		if(/^#\s/.test(raw)){it=null;continue;}
+		const m=!/^\s{2,}/.test(raw)?ITEM.exec(raw.trim()):null;
+		if(m){
+			let t=m[2],c='';
+			const ct=COLOR_TAG.exec(t);
+			if(ct){c=ct[1];t=t.slice(0,ct.index);}
+			it={t:t.trim(),desc:'',d:m[1]==='x'||m[1]==='X'};
+			if(c)it.c=c;
+			list().items.push(it);
+			blanks=0;
+			continue;
+		}
+		if(it&&/^\s{2,}/.test(raw)){
+			const line=raw.replace(/^ {2}/,'').replace(/^\t/,'');
+			it.desc+=(it.desc?'\n'.repeat(blanks+1):'')+line;
+			blanks=0;
+			continue;
+		}
+		it={t:raw.trim(),desc:'',d:false};
+		list().items.push(it);
+		blanks=0;
+	}
+	for(const x of lists)for(const i of x.items)i.desc=i.desc.replace(/\s+$/,'');
+	return lists;
+}
+
+// ── state ────────────────────────────────────────────────────────────────────
+const TASK_COLORS=['#d0606a','#e0913a','#e0c23a','#6fbf5a','#4f8fd6','#9a6aa6'];
+const DEFAULT_LISTS=()=>[{title:'Data',items:[]},{title:'Art',items:[]},{title:'Bugs',items:[]}];
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d;}catch(e){return d;}};
+const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}};
+let cfg=load('gtodo.cfg',{repo:'',token:'',path:'todo.md'});
+let st=load('gtodo.data',{lists:[],sha:'',dirty:false,cur:0,hideDone:false});
+if(!st.lists.length)st.lists=DEFAULT_LISTS();
+let ver=0,saving=false,saveTimer=0,conflict=null,error='';
+const persist=()=>store('gtodo.data',st);
+const cur=()=>st.lists[Math.min(st.cur,st.lists.length-1)]||null;
+
+// ── GitHub ───────────────────────────────────────────────────────────────────
+const enc=(s)=>{const b=new TextEncoder().encode(s);let x='';for(let i=0;i<b.length;i+=8192)x+=String.fromCharCode.apply(null,b.subarray(i,i+8192));return btoa(x);};
+const dec=(s)=>{const x=atob(s.replace(/\s/g,''));const b=new Uint8Array(x.length);for(let i=0;i<x.length;i++)b[i]=x.charCodeAt(i);return new TextDecoder().decode(b);};
+function gh(method,body){
+	const path=cfg.path.split('/').map(encodeURIComponent).join('/');
+	return fetch('https://api.github.com/repos/'+cfg.repo.trim()+'/contents/'+path,{
+		method,cache:'no-store',
+		headers:Object.assign({Authorization:'Bearer '+cfg.token.trim(),Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'},body?{'Content-Type':'application/json'}:{}),
+		body:body?JSON.stringify(body):undefined,
+	});
+}
+async function why(r){
+	let m='';
+	try{m=(await r.json()).message||'';}catch(e){}
+	if(r.status===401)return 'The token was refused (expired or mistyped). Open settings and paste it again.';
+	if(r.status===403)return 'The token has no write access to this repo. It needs Contents: Read and write. '+m;
+	if(r.status===404)return 'Repo not found. Check the name (owner/gloom-todo) and that the token includes this repo.';
+	return 'GitHub said '+r.status+(m?': '+m:'');
+}
+const ready=()=>cfg.repo.trim()&&cfg.token.trim();
+
+function setStatus(kind,text){
+	const s=document.getElementById('status');
+	s.firstElementChild.className='dot '+kind;
+	s.lastElementChild.textContent=text;
+}
+function showStatus(){
+	if(!ready())return setStatus('','Not linked');
+	if(saving)return setStatus('sync','Saving');
+	if(conflict)return setStatus('err','Conflict');
+	if(error)return setStatus(navigator.onLine?'err':'off',navigator.onLine?'Error':'Offline');
+	if(st.dirty)return setStatus('sync','Unsaved');
+	setStatus('ok','Synced');
+}
+
+async function pull(){
+	if(!ready()||saving||conflict)return;
+	if(st.dirty)return push();
+	setStatus('sync','Loading');
+	try{
+		const r=await gh('GET');
+		if(r.status===404&&!st.sha){error='';showStatus();return;}
+		if(!r.ok)throw new Error(await why(r));
+		const j=await r.json();
+		if(j.sha!==st.sha&&!st.dirty){
+			const lists=mdToTodo(dec(j.content));
+			st.lists=lists.length?lists:DEFAULT_LISTS();
+			st.sha=j.sha;
+			persist();
+			render();
+		}
+		error='';
+	}catch(e){error=navigator.onLine?(e.message||String(e)):'';}
+	renderBanner();
+	showStatus();
+}
+
+async function push(){
+	if(!ready()||!st.dirty||saving||conflict)return;
+	saving=true;
+	showStatus();
+	const at=ver;
+	try{
+		const body={message:'Update to-do (phone)',content:enc(todoToMd(st.lists))};
+		if(st.sha)body.sha=st.sha;
+		const r=await gh('PUT',body);
+		if(r.status===409||r.status===422){
+			// changed somewhere else since the last sync
+			const g=await gh('GET');
+			if(!g.ok)throw new Error(await why(g));
+			const j=await g.json();
+			conflict={sha:j.sha,lists:mdToTodo(dec(j.content))};
+		}else if(!r.ok){
+			throw new Error(await why(r));
+		}else{
+			const j=await r.json();
+			st.sha=j.content.sha;
+			if(ver===at)st.dirty=false;
+			persist();
+			error='';
+		}
+	}catch(e){error=navigator.onLine?(e.message||String(e)):'';}
+	saving=false;
+	renderBanner();
+	showStatus();
+	if(st.dirty&&!conflict&&!error)schedule();
+}
+function schedule(){clearTimeout(saveTimer);saveTimer=setTimeout(push,700);}
+function changed(){ver++;st.dirty=true;persist();render();schedule();}
+
+// ── rendering ────────────────────────────────────────────────────────────────
+function h(tag,props,...kids){
+	const el=document.createElement(tag);
+	for(const k in props||{}){
+		const v=props[k];
+		if(v==null||v===false)continue;
+		if(k.startsWith('on'))el.addEventListener(k.slice(2),v);
+		else if(k==='style')Object.assign(el.style,v);
+		else if(k==='html')el.innerHTML=v;
+		else el.setAttribute(k,v===true?'':v);
+	}
+	for(const c of kids.flat())if(c!=null&&c!==false)el.append(c);
+	return el;
+}
+const svg=(d)=>{const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox','0 0 24 24');s.innerHTML=d;return s;};
+const GRIP='<circle cx="9" cy="6" r="1.8"/><circle cx="15" cy="6" r="1.8"/><circle cx="9" cy="12" r="1.8"/><circle cx="15" cy="12" r="1.8"/><circle cx="9" cy="18" r="1.8"/><circle cx="15" cy="18" r="1.8"/>';
+
+function render(){
+	const tabs=document.getElementById('tabs');
+	tabs.replaceChildren(...st.lists.map((L,li)=>h('button',{class:'tab'+(li===st.cur?' on':''),onclick:()=>{st.cur=li;persist();render();}},
+		L.title,h('span',{class:'n'},String(L.items.filter((x)=>!x.d).length)))),
+		h('button',{class:'tab add','aria-label':'New list',onclick:newList},'+'));
+	const on=tabs.querySelector('.tab.on');
+	if(on)on.scrollIntoView({inline:'nearest',block:'nearest'});
+	const main=document.getElementById('main');
+	const L=cur();
+	if(!L){main.replaceChildren(h('div',{class:'empty'},'No lists yet. Tap + to add one.'));return;}
+	const shown=L.items.map((x,i)=>({x,i})).filter((o)=>!(st.hideDone&&o.x.d));
+	const done=L.items.filter((x)=>x.d).length;
+	main.replaceChildren(
+		h('div',{class:'lhead'},
+			h('h2',null,L.title),
+			done?h('button',{class:'tog'+(st.hideDone?' on':''),onclick:()=>{st.hideDone=!st.hideDone;persist();render();}},st.hideDone?'Show done ('+done+')':'Hide done'):null,
+			h('button',{class:'ib','aria-label':'List options',onclick:()=>listSheet(st.cur)},svg('<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>'))),
+		shown.length?h('div',{class:'items',id:'items'},shown.map(({x,i})=>itemRow(L,x,i))):h('div',{class:'empty'},L.items.length?'Everything here is done.':'Nothing here yet. Add a task below.'));
+}
+function itemRow(L,x,i){
+	const row=h('div',{class:'item'+(x.c?' tinted':''),'data-i':i,style:x.c?{'--tc':x.c}:null},
+		h('button',{class:'chk'+(x.d?' on':''),'aria-label':x.d?'Mark as open':'Mark as done',onclick:()=>{x.d=!x.d;changed();}},h('i')),
+		h('div',{class:'txt',onclick:()=>itemSheet(st.cur,i)},
+			h('div',{class:'t'+(x.d?' done':'')},x.t),
+			x.desc?h('div',{class:'d'},x.desc):null),
+		h('div',{class:'grip','aria-label':'Drag to reorder'},svg(GRIP)));
+	if(x.c)row.style.setProperty('--tc',x.c);
+	dragger(row,L,i);
+	return row;
+}
+
+// drag to reorder inside the current list
+function dragger(row,L,i){
+	const grip=row.querySelector('.grip');
+	grip.addEventListener('pointerdown',(e)=>{
+		e.preventDefault();
+		grip.setPointerCapture(e.pointerId);
+		const rows=[...document.querySelectorAll('#items .item')];
+		const me=rows.indexOf(row);
+		const boxes=rows.map((r)=>r.getBoundingClientRect());
+		const y0=e.clientY;
+		let to=me;
+		row.classList.add('drag');
+		rows.forEach((r)=>{if(r!==row)r.classList.add('shift');});
+		const move=(ev)=>{
+			const dy=ev.clientY-y0;
+			row.style.transform='translateY('+dy+'px)';
+			const mid=boxes[me].top+boxes[me].height/2+dy;
+			to=me;
+			for(let k=0;k<boxes.length;k++){
+				if(k<me&&mid<boxes[k].top+boxes[k].height/2){to=k;break;}
+				if(k>me&&mid>boxes[k].top+boxes[k].height/2)to=k;
+			}
+			const gap=boxes[me].height+6;
+			rows.forEach((r,k)=>{
+				if(r===row)return;
+				r.style.transform=(me<to&&k>me&&k<=to)?'translateY(-'+gap+'px)':(me>to&&k>=to&&k<me)?'translateY('+gap+'px)':'';
+			});
+		};
+		const up=()=>{
+			grip.removeEventListener('pointermove',move);
+			grip.removeEventListener('pointerup',up);
+			grip.removeEventListener('pointercancel',up);
+			if(to===me){rows.forEach((r)=>{r.style.transform='';r.classList.remove('shift','drag');});return;}
+			const from=+rows[me].dataset.i,target=+rows[to].dataset.i;
+			const [it]=L.items.splice(from,1);
+			L.items.splice(target,0,it);
+			changed();
+		};
+		grip.addEventListener('pointermove',move);
+		grip.addEventListener('pointerup',up);
+		grip.addEventListener('pointercancel',up);
+	});
+}
+
+function renderBanner(){
+	const b=document.getElementById('banner');
+	if(conflict){
+		b.replaceChildren(h('div',{class:'banner'},
+			h('div',null,'The list was changed somewhere else (probably Data Maker) since this phone last synced. Which version do you want to keep?'),
+			h('div',{class:'row'},
+				h('button',{class:'btn main',onclick:()=>{st.sha=conflict.sha;conflict=null;persist();push();}},'Keep this phone\'s list'),
+				h('button',{class:'btn',onclick:()=>{st.lists=conflict.lists.length?conflict.lists:DEFAULT_LISTS();st.sha=conflict.sha;st.dirty=false;conflict=null;persist();render();renderBanner();showStatus();}},'Use the other one'))));
+		return;
+	}
+	if(!ready()){
+		b.replaceChildren(h('div',{class:'banner'},h('div',null,'Not linked to GitHub yet: tasks stay on this phone until you add the repo and token.'),h('div',{class:'row'},h('button',{class:'btn main',onclick:settingsSheet},'Link'))));
+		return;
+	}
+	if(error){
+		b.replaceChildren(h('div',{class:'banner err'},h('div',null,error),h('div',{class:'row'},h('button',{class:'btn',onclick:()=>{error='';pull();}},'Retry'),h('button',{class:'btn',onclick:settingsSheet},'Settings'))));
+		return;
+	}
+	b.replaceChildren();
+}
+
+// ── sheets ───────────────────────────────────────────────────────────────────
+function sheet(title,...body){
+	const close=()=>veil.remove();
+	const veil=h('div',{class:'veil',onclick:(e)=>{if(e.target===veil)close();}},h('div',{class:'sheet'},h('h3',null,title),...body));
+	document.body.append(veil);
+	return close;
+}
+function itemSheet(li,i){
+	const L=st.lists[li];
+	const x=L.items[i];
+	let c=x.c||'';
+	const t=h('input',{class:'inp',value:x.t,placeholder:'Title'});
+	const d=h('textarea',{class:'inp',rows:4,placeholder:'Description (optional)'});
+	d.value=x.desc||'';
+	const cols=h('div',{class:'cols'});
+	const paint=()=>cols.replaceChildren(
+		h('button',{class:'col'+(!c?' on':''),'aria-label':'No colour',onclick:()=>{c='';paint();}},'∅'),
+		...TASK_COLORS.map((k)=>h('button',{class:'col'+(c===k?' on':''),style:{background:k},'aria-label':'Colour '+k,onclick:()=>{c=k;paint();}})));
+	paint();
+	const where=h('select',{class:'inp'},st.lists.map((M,k)=>h('option',{value:k,selected:k===li},M.title)));
+	const close=sheet('Edit task',
+		t,d,
+		h('div',{class:'lbl'},'Colour'),cols,
+		h('div',{class:'lbl'},'List'),where,
+		h('div',{class:'row2'},
+			h('button',{class:'btn danger',onclick:()=>{L.items.splice(i,1);close();changed();}},'Delete'),
+			h('button',{class:'btn',onclick:()=>close()},'Cancel'),
+			h('button',{class:'btn main',onclick:()=>{
+				const title=t.value.trim();
+				if(!title)return t.focus();
+				x.t=title;
+				x.desc=d.value.replace(/\s+$/,'');
+				if(c)x.c=c;else delete x.c;
+				const to=+where.value;
+				if(to!==li){L.items.splice(i,1);st.lists[to].items.push(x);}
+				close();
+				changed();
+			}},'Save')));
+}
+function listSheet(li){
+	const L=st.lists[li];
+	const name=h('input',{class:'inp',value:L.title});
+	const close=sheet('List',
+		name,
+		h('div',{class:'row2'},
+			h('button',{class:'btn',disabled:li===0,onclick:()=>{st.lists.splice(li-1,0,st.lists.splice(li,1)[0]);st.cur=li-1;close();changed();}},'Move left'),
+			h('button',{class:'btn',disabled:li===st.lists.length-1,onclick:()=>{st.lists.splice(li+1,0,st.lists.splice(li,1)[0]);st.cur=li+1;close();changed();}},'Move right')),
+		h('div',{class:'row2'},
+			h('button',{class:'btn danger',onclick:()=>{
+				if(L.items.length&&!confirm('Delete the list '+L.title+' and its '+L.items.length+' task(s)?'))return;
+				st.lists.splice(li,1);
+				st.cur=Math.max(0,li-1);
+				close();
+				changed();
+			}},'Delete list'),
+			h('button',{class:'btn main',onclick:()=>{L.title=name.value.trim()||L.title;close();changed();}},'Save')));
+}
+function newList(){
+	const name=h('input',{class:'inp',placeholder:'List name'});
+	const add=()=>{const v=name.value.trim();if(!v)return name.focus();st.lists.push({title:v,items:[]});st.cur=st.lists.length-1;close();changed();};
+	name.addEventListener('keydown',(e)=>{if(e.key==='Enter')add();});
+	const close=sheet('New list',name,h('div',{class:'row2'},h('button',{class:'btn',onclick:()=>close()},'Cancel'),h('button',{class:'btn main',onclick:add},'Add')));
+	name.focus();
+}
+function settingsSheet(){
+	const repo=h('input',{class:'inp',value:cfg.repo,placeholder:'yourname/gloom-todo',autocapitalize:'off',autocorrect:'off',spellcheck:'false'});
+	const token=h('input',{class:'inp',type:'password',value:cfg.token,placeholder:'github_pat_…',autocapitalize:'off',autocorrect:'off',spellcheck:'false'});
+	const path=h('input',{class:'inp',value:cfg.path,placeholder:'todo.md',autocapitalize:'off',autocorrect:'off',spellcheck:'false'});
+	const close=sheet('GitHub link',
+		h('div',{class:'lbl'},'Repo'),repo,
+		h('div',{class:'lbl'},'Token'),token,
+		h('div',{class:'lbl'},'File'),path,
+		h('div',{class:'small'},'The token stays on this phone only. It is never written into the list or the page.'),
+		h('div',{class:'row2'},
+			h('button',{class:'btn',onclick:()=>close()},'Cancel'),
+			h('button',{class:'btn main',onclick:()=>{
+				const changedRepo=repo.value.trim()!==cfg.repo||path.value.trim()!==cfg.path;
+				cfg={repo:repo.value.trim().replace(/^https?:\/\/github\.com\//,'').replace(/\/$/,''),token:token.value.trim(),path:path.value.trim()||'todo.md'};
+				store('gtodo.cfg',cfg);
+				if(changedRepo)st.sha='';
+				error='';
+				conflict=null;
+				close();
+				renderBanner();
+				pull();
+			}},'Save and sync')));
+}
+
+// ── wiring ───────────────────────────────────────────────────────────────────
+document.getElementById('addbar').addEventListener('submit',(e)=>{
+	e.preventDefault();
+	const inp=document.getElementById('newtask');
+	const v=inp.value.trim();
+	const L=cur();
+	if(!v||!L)return;
+	L.items.push({t:v,desc:'',d:false});
+	inp.value='';
+	changed();
+});
+document.getElementById('refresh').addEventListener('click',()=>{error='';pull();});
+document.getElementById('settings').addEventListener('click',settingsSheet);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pull();});
+window.addEventListener('online',()=>{error='';pull();});
+render();
+renderBanner();
+showStatus();
+pull();
+</script>
+</body>
+</html>
