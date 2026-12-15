@@ -62,7 +62,7 @@ h1{margin:0;flex:1;font:800 20px Hahmlet,serif;letter-spacing:.08em;text-transfo
 .grip{width:30px;height:34px;flex:none;display:flex;align-items:center;justify-content:center;touch-action:none;cursor:grab;opacity:.6}
 .grip svg{width:16px;height:16px;fill:var(--dim)}
 .empty{padding:26px 10px;text-align:center;color:var(--faint);font-size:13px}
-.addbar{position:fixed;left:0;right:0;bottom:0;display:flex;gap:8px;padding:10px 12px calc(env(safe-area-inset-bottom) + 10px);background:var(--bg);border-top:2px solid var(--card)}
+.addbar{position:fixed;left:0;right:0;bottom:0;display:none;gap:8px;padding:10px 12px calc(env(safe-area-inset-bottom) + 10px);background:var(--bg);border-top:2px solid var(--card)}
 .inp{width:100%;min-width:0;height:44px;padding:0 12px;border-radius:11px;border:2px solid var(--edge);background:var(--input);color:var(--head);font-size:16px}
 textarea.inp{height:auto;padding:10px 12px;resize:vertical;line-height:1.4}
 .inp:focus{outline:none;border-color:var(--btn)}
@@ -118,6 +118,13 @@ select.inp{appearance:none}
 .preset{height:34px;padding:0 10px 0 6px;border-radius:17px;border:2px solid var(--edge);display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-size:13px}
 .preset i{width:20px;height:20px;border-radius:10px}
 .preset.on{outline:2px solid var(--head);outline-offset:1px}
+body.adding .addbar{display:flex}
+.addbar .btn{display:none}
+.addbar.typing .btn{display:block}
+.fab{position:fixed;right:16px;bottom:calc(env(safe-area-inset-bottom) + 16px);width:58px;height:58px;border-radius:50%;border:2px solid var(--edge);background:var(--btn);display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(0,0,0,.45);z-index:20;cursor:pointer;padding:0}
+.fab svg{width:28px;height:28px;fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round}
+.fab:active{filter:brightness(1.2)}
+body.adding .fab{display:none}
 </style>
 </head>
 <body>
@@ -130,10 +137,11 @@ select.inp{appearance:none}
 <div id="banner"></div>
 <nav class="tabs" id="tabs"></nav>
 <main id="main"></main>
-<form class="addbar" id="addbar"><input class="inp" id="newtask" placeholder="New task" autocomplete="off" enterkeyhint="done"><button class="btn main" type="submit">Add</button></form>
+<form class="addbar" id="addbar"><input class="inp" id="newtask" placeholder="New task" autocomplete="off" enterkeyhint="enter"><button class="btn main" type="submit">Add</button></form>
+<button class="fab" id="fab" aria-label="New task"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
 <script>
 'use strict';
-const APP_VERSION='6';
+const APP_VERSION='7';
 // ── markdown format (same as Data Maker's todomd.js) ─────────────────────────
 const COLOR_TAG=/\s*<!--\s*c:(#[0-9a-fA-F]{3,8})\s*-->\s*$/;
 const ITEM=/^[-*+]\s+(?:\[([ xX])\]\s*)?(.*)$/;
@@ -386,7 +394,7 @@ function render(){
 			h('h2',null,L.title),
 			done?h('button',{class:'tog'+(st.hideDone?' on':''),onclick:()=>{st.hideDone=!st.hideDone;persist();render();}},st.hideDone?'Show done ('+done+')':'Hide done'):null,
 			h('button',{class:'ib','aria-label':'List options',onclick:()=>listSheet(st.cur)},svg('<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>'))),
-		shown.length?h('div',{class:'items',id:'items'},shown.map(({x,i})=>itemRow(L,x,i))):h('div',{class:'empty'},L.items.length?'Everything here is done.':'Nothing here yet. Add a task below.'));
+		shown.length?h('div',{class:'items',id:'items'},shown.map(({x,i})=>itemRow(L,x,i))):h('div',{class:'empty'},L.items.length?'Everything here is done.':'Nothing here yet. Tap + to add a task.'));
 }
 function itemRow(L,x,i){
 	const row=h('div',{class:'item'+(x.c?' tinted':'')},
@@ -702,7 +710,7 @@ function settingsSheet(){
 			menuRow('Spaces',cfg.spaces.length+(cfg.spaces.length>1?' spaces':' space'),()=>{close();manageSpaces(settingsSheet);}),
 			menuRow('Appearance',themeName(),()=>{close();appearanceSheet(settingsSheet);}),
 			menuRow('Import / Export',sp.name,()=>{close();fileSheet(settingsSheet);})),
-		h('div',{class:'small'},'Version '+APP_VERSION),
+		h('div',{class:'small'},'Version '+APP_VERSION+' · by Yann Dedieu'),
 		h('div',{class:'row2'},h('button',{class:'btn',onclick:()=>close()},'Done')));
 }
 
@@ -826,15 +834,29 @@ async function checkUpdate(){
 }
 
 // ── wiring ───────────────────────────────────────────────────────────────────
-document.getElementById('addbar').addEventListener('submit',(e)=>{
+// new task: the + opens the field, Return or Add adds, an empty field closes again
+const addbar=document.getElementById('addbar');
+const newtask=document.getElementById('newtask');
+const typing=()=>addbar.classList.toggle('typing',!!newtask.value.trim());
+const closeAdd=()=>{newtask.value='';typing();document.body.classList.remove('adding');newtask.blur();};
+document.getElementById('fab').addEventListener('click',()=>{
+	document.body.classList.add('adding');
+	newtask.focus();
+});
+newtask.addEventListener('input',typing);
+newtask.addEventListener('blur',()=>{setTimeout(()=>{if(!newtask.value.trim()&&document.activeElement!==newtask)closeAdd();},150);});
+newtask.addEventListener('keydown',(e)=>{if(e.key==='Escape')closeAdd();});
+addbar.addEventListener('submit',(e)=>{
 	e.preventDefault();
-	const inp=document.getElementById('newtask');
-	const v=inp.value.trim();
+	const v=newtask.value.trim();
 	const L=cur();
-	if(!v||!L)return;
+	if(!v){closeAdd();return;}
+	if(!L)return;
 	L.items.push({t:v,desc:'',d:false});
-	inp.value='';
+	newtask.value='';
+	typing();
 	changed();
+	newtask.focus();
 });
 document.getElementById('spacebtn').addEventListener('click',spacesSheet);
 document.getElementById('refresh').addEventListener('click',()=>{error='';pull();});
