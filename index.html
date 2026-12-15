@@ -97,11 +97,32 @@ select.inp{appearance:none}
 .menurow span:first-child{flex:1}
 .menurow+.menurow{margin-top:-4px}
 .menurow .small{max-width:55%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.spacebtn{flex:1;min-width:0;display:flex;align-items:center;gap:6px;border:none;background:none;padding:0;cursor:pointer;text-align:left}
+.spacebtn span{font:800 20px Hahmlet,serif;letter-spacing:.08em;text-transform:uppercase;color:var(--head);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.spacebtn svg{width:18px;height:18px;flex:none;fill:none;stroke:var(--accent2);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.menurow.on{border-color:var(--accent);background:var(--card2)}
+.menurow .ic{width:20px;height:20px;flex:none;color:var(--accent2)}
+.menurow .ok{color:var(--accent2)}
+.menus{display:flex;flex-direction:column;gap:8px}
+.seg{display:flex;gap:4px;padding:4px;border-radius:12px;background:var(--input);border:2px solid var(--edge)}
+.seg button{flex:1;height:38px;border:none;border-radius:9px;background:none;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;color:var(--dim)}
+.seg button.on{background:var(--card3);color:var(--head)}
+.seg svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.wheel{position:relative;width:220px;height:220px;margin:2px auto 4px;touch-action:none;cursor:pointer}
+.ring{position:absolute;inset:0;border-radius:50%;background:conic-gradient(hsl(0 62% 56%),hsl(30 62% 56%),hsl(60 62% 56%),hsl(90 62% 56%),hsl(120 62% 56%),hsl(150 62% 56%),hsl(180 62% 56%),hsl(210 62% 56%),hsl(240 62% 56%),hsl(270 62% 56%),hsl(300 62% 56%),hsl(330 62% 56%),hsl(360 62% 56%));-webkit-mask:radial-gradient(circle,transparent 61%,#000 62%);mask:radial-gradient(circle,transparent 61%,#000 62%)}
+.knob{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px rgba(0,0,0,.45),0 2px 8px rgba(0,0,0,.5);pointer-events:none}
+.wcenter{position:absolute;inset:50px;border-radius:50%;background:var(--bg);border:2px solid var(--edge);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;pointer-events:none}
+.wcenter i{display:block;height:10px;border-radius:5px}
+.range{width:100%;accent-color:var(--accent);height:28px}
+.presets{display:flex;gap:6px;flex-wrap:wrap}
+.preset{height:34px;padding:0 10px 0 6px;border-radius:17px;border:2px solid var(--edge);display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-size:13px}
+.preset i{width:20px;height:20px;border-radius:10px}
+.preset.on{outline:2px solid var(--head);outline-offset:1px}
 </style>
 </head>
 <body>
 <header>
-	<h1>To-do</h1>
+	<button class="spacebtn" id="spacebtn" aria-label="Switch space"><span id="spacename">To-do</span><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
 	<span class="status" id="status"><span class="dot"></span><span></span></span>
 	<button class="ib" id="refresh" aria-label="Refresh"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg></button>
 	<button class="ib" id="settings" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
@@ -112,6 +133,7 @@ select.inp{appearance:none}
 <form class="addbar" id="addbar"><input class="inp" id="newtask" placeholder="New task" autocomplete="off" enterkeyhint="done"><button class="btn main" type="submit">Add</button></form>
 <script>
 'use strict';
+const APP_VERSION='6';
 // ── markdown format (same as Data Maker's todomd.js) ─────────────────────────
 const COLOR_TAG=/\s*<!--\s*c:(#[0-9a-fA-F]{3,8})\s*-->\s*$/;
 const ITEM=/^[-*+]\s+(?:\[([ xX])\]\s*)?(.*)$/;
@@ -161,51 +183,78 @@ function mdToTodo(text){
 	return lists;
 }
 
-// ── state ────────────────────────────────────────────────────────────────────
+// ── theme: every colour comes from one hue and a colourfulness ───────────────
+const PRESETS=[{n:'Plum',h:285,s:1},{n:'Night',h:220,s:1.25},{n:'Moss',h:110,s:.9},{n:'Ember',h:22,s:1.3},{n:'Rose',h:340,s:1.1},{n:'Slate',h:215,s:.25}];
+const hsl=(h,s,l)=>'hsl('+(((h%360)+360)%360).toFixed(0)+' '+Math.min(100,Math.max(0,s)).toFixed(1)+'% '+l+'%)';
+function palette(t){
+	const h=t.h,k=t.s;
+	return {
+		bg:hsl(h,22*k,10),sheet:hsl(h,22*k,12.5),card:hsl(h,24*k,15),card2:hsl(h,24*k,21),card3:hsl(h,24*k,27),
+		edge:hsl(h,15*k,7),input:hsl(h,28*k,6),
+		accent:hsl(h,26*k+6,53),accent2:hsl(h,40*k+6,72),btn:hsl(h,36*k+4,39),
+		text:hsl(h,22*k,83),head:hsl(h+120,45*k,88),dim:hsl(h,16*k,70),faint:hsl(h,10*k,52),
+	};
+}
+function applyTheme(){
+	const p=palette(cfg.theme);
+	for(const k in p)document.documentElement.style.setProperty('--'+k,p[k]);
+	const m=document.querySelector('meta[name=theme-color]');
+	if(m)m.setAttribute('content',p.bg);
+}
+const themeName=()=>{const p=PRESETS.find((x)=>x.h===cfg.theme.h&&x.s===cfg.theme.s);return p?p.n:'Custom';};
+
+// ── state: several spaces, each with its own lists and storage ───────────────
 const TASK_COLORS=['#d0606a','#e0913a','#e0c23a','#6fbf5a','#4f8fd6','#9a6aa6'];
 const DEFAULT_LISTS=()=>[{title:'Tasks',items:[]},{title:'Ideas',items:[]},{title:'Later',items:[]}];
-const THEMES={
-	Plum:{bg:'#1c1420',sheet:'#241829',card:'#2a1d31',card2:'#3a2843',card3:'#4a3156',edge:'#141214',input:'#120c15',accent:'#9a6aa6',accent2:'#c99ad6',btn:'#7a3f86',text:'#d9c9e0',head:'#efe6c6',dim:'#b9a6c2',faint:'#8d7894'},
-	Night:{bg:'#121826',sheet:'#182033',card:'#1d2740',card2:'#27344f',card3:'#33435f',edge:'#0b0f18',input:'#0d1220',accent:'#5b8bd6',accent2:'#8fb4ee',btn:'#3d64a8',text:'#cfd9ea',head:'#eef3fb',dim:'#9fb0cb',faint:'#71829e'},
-	Moss:{bg:'#141a14',sheet:'#1a221a',card:'#1f2a1f',card2:'#2a382a',card3:'#354735',edge:'#0c100c',input:'#0e130e',accent:'#6fa85f',accent2:'#a3d391',btn:'#4b7d3f',text:'#d3e0cf',head:'#eef4e6',dim:'#a3b59e',faint:'#77896f'},
-	Ember:{bg:'#1d1512',sheet:'#261b16',card:'#2e211b',card2:'#3d2c23',card3:'#4d382c',edge:'#120c0a',input:'#140e0b',accent:'#d0803f',accent2:'#eab07a',btn:'#a35a26',text:'#ead8c9',head:'#f7ecdc',dim:'#c2a893',faint:'#927a66'},
-	Slate:{bg:'#17181b',sheet:'#1e2024',card:'#24262b',card2:'#2f3238',card3:'#3b3f46',edge:'#0e0f11',input:'#101114',accent:'#8a93a3',accent2:'#c3cad6',btn:'#4f5866',text:'#d6d9de',head:'#f2f3f5',dim:'#a4a9b2',faint:'#767c86'},
-};
-function applyTheme(){
-	const t=THEMES[cfg.theme]||THEMES.Plum;
-	for(const k in t)document.documentElement.style.setProperty('--'+k,t[k]);
-	const m=document.querySelector('meta[name=theme-color]');
-	if(m)m.setAttribute('content',t.bg);
-}
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d;}catch(e){return d;}};
 const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}};
-let cfg=Object.assign({repo:'',token:'',path:'todo.md',theme:'Plum'},load('gtodo.cfg',{}));
-let st=load('gtodo.data',{lists:[],sha:'',dirty:false,cur:0,hideDone:false});
-if(!st.lists.length)st.lists=DEFAULT_LISTS();
-let ver=0,saving=false,saveTimer=0,conflict=null,error='';
-const persist=()=>store('gtodo.data',st);
+const drop=(k)=>{try{localStorage.removeItem(k);}catch(e){}};
+const newId=()=>'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+let cfg=load('gtodo.cfg',{});
+if(!cfg.spaces){
+	// first run, or an older version with a single list
+	const id=newId();
+	const old=load('gtodo.data',null);
+	const onGh=!!(cfg.token&&cfg.repo);
+	const t=PRESETS.find((p)=>p.n===cfg.theme)||PRESETS[0];
+	cfg={v:2,theme:{h:t.h,s:t.s},active:id,spaces:[{id,name:onGh?'My list':'Phone',kind:onGh?'github':'local',repo:cfg.repo||'',token:cfg.token||'',path:cfg.path||'todo.md'}]};
+	if(old)store('gtodo.data.'+id,old);
+	drop('gtodo.data');
+	store('gtodo.cfg',cfg);
+}
+if(!cfg.theme||typeof cfg.theme!=='object')cfg.theme={h:285,s:1};
+const saveCfg=()=>store('gtodo.cfg',cfg);
+const space=()=>cfg.spaces.find((x)=>x.id===cfg.active)||cfg.spaces[0];
+function loadData(id){
+	const d=Object.assign({lists:[],sha:'',dirty:false,rev:0,cur:0,hideDone:false},load('gtodo.data.'+id,{}));
+	if(!d.lists.length)d.lists=DEFAULT_LISTS();
+	return d;
+}
+let st=loadData(space().id);
+let saving='',saveTimer=0,conflict=null,error='';
+const persist=(S=st,id=space().id)=>store('gtodo.data.'+id,S);
 const cur=()=>st.lists[Math.min(st.cur,st.lists.length-1)]||null;
+const linked=(sp=space())=>sp.kind==='github'&&!!sp.repo.trim()&&!!sp.token.trim();
 
 // ── GitHub ───────────────────────────────────────────────────────────────────
 const enc=(s)=>{const b=new TextEncoder().encode(s);let x='';for(let i=0;i<b.length;i+=8192)x+=String.fromCharCode.apply(null,b.subarray(i,i+8192));return btoa(x);};
 const dec=(s)=>{const x=atob(s.replace(/\s/g,''));const b=new Uint8Array(x.length);for(let i=0;i<x.length;i++)b[i]=x.charCodeAt(i);return new TextDecoder().decode(b);};
-function gh(method,body){
-	const path=cfg.path.split('/').map(encodeURIComponent).join('/');
-	return fetch('https://api.github.com/repos/'+cfg.repo.trim()+'/contents/'+path,{
+function gh(sp,method,body){
+	const path=(sp.path||'todo.md').split('/').map(encodeURIComponent).join('/');
+	return fetch('https://api.github.com/repos/'+sp.repo.trim()+'/contents/'+path,{
 		method,cache:'no-store',
-		headers:Object.assign({Authorization:'Bearer '+cfg.token.trim(),Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'},body?{'Content-Type':'application/json'}:{}),
+		headers:Object.assign({Authorization:'Bearer '+sp.token.trim(),Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'},body?{'Content-Type':'application/json'}:{}),
 		body:body?JSON.stringify(body):undefined,
 	});
 }
 async function why(r){
 	let m='';
 	try{m=(await r.json()).message||'';}catch(e){}
-	if(r.status===401)return 'The token was refused (expired or mistyped). Open settings and paste it again.';
-	if(r.status===403)return 'The token has no write access to this repo. It needs Contents: Read and write. '+m;
+	if(r.status===401)return 'The token was refused (expired or mistyped). Paste it again in this space\'s settings.';
+	if(r.status===403)return 'The token can\'t write to this repo. It needs Contents: Read and write, for this repo. '+m;
 	if(r.status===404)return 'Repo not found. Check the name (username/repo) and that the token includes this repo.';
 	return 'GitHub said '+r.status+(m?': '+m:'');
 }
-const ready=()=>cfg.repo.trim()&&cfg.token.trim();
 
 function setStatus(kind,text){
 	const s=document.getElementById('status');
@@ -213,9 +262,10 @@ function setStatus(kind,text){
 	s.lastElementChild.textContent=text;
 }
 function showStatus(){
-	document.getElementById('refresh').style.display=ready()?'':'none';
-	if(!ready())return setStatus('ok','On this phone');
-	if(saving)return setStatus('sync','Saving');
+	const on=linked();
+	document.getElementById('refresh').style.display=on?'':'none';
+	if(!on)return setStatus('ok','On this phone');
+	if(saving===space().id)return setStatus('sync','Saving');
 	if(conflict)return setStatus('err','Conflict');
 	if(error)return setStatus(navigator.onLine?'err':'off',navigator.onLine?'Error':'Offline');
 	if(st.dirty)return setStatus('sync','Unsaved');
@@ -223,59 +273,78 @@ function showStatus(){
 }
 
 async function pull(){
-	if(!ready()||saving||conflict)return;
-	if(st.dirty)return push();
+	const sp=space(),S=st;
+	if(!linked(sp)||saving===sp.id||conflict)return;
+	if(S.dirty)return push();
 	setStatus('sync','Loading');
 	try{
-		const r=await gh('GET');
-		if(r.status===404&&!st.sha){error='';showStatus();return;}
-		if(!r.ok)throw new Error(await why(r));
-		const j=await r.json();
-		if(j.sha!==st.sha&&!st.dirty){
-			const lists=mdToTodo(dec(j.content));
-			st.lists=lists.length?lists:DEFAULT_LISTS();
-			st.sha=j.sha;
-			persist();
-			render();
+		const r=await gh(sp,'GET');
+		if(!(r.status===404&&!S.sha)){
+			if(!r.ok)throw new Error(await why(r));
+			const j=await r.json();
+			if(j.sha!==S.sha&&!S.dirty){
+				const lists=mdToTodo(dec(j.content));
+				S.lists=lists.length?lists:DEFAULT_LISTS();
+				S.sha=j.sha;
+				persist(S,sp.id);
+				if(st===S)render();
+			}
 		}
-		error='';
-	}catch(e){error=navigator.onLine?(e.message||String(e)):'';}
-	renderBanner();
-	showStatus();
+		if(st===S)error='';
+	}catch(e){if(st===S)error=navigator.onLine?(e.message||String(e)):'';}
+	if(st===S){renderBanner();showStatus();}
 }
 
-async function push(){
-	if(!ready()||!st.dirty||saving||conflict)return;
-	saving=true;
-	showStatus();
-	const at=ver;
+async function push(sp=space(),S=st){
+	if(!linked(sp)||!S.dirty||saving===sp.id||(conflict&&S===st))return;
+	saving=sp.id;
+	if(S===st)showStatus();
+	const at=S.rev;
 	try{
-		const body={message:'Update to-do (phone)',content:enc(todoToMd(st.lists))};
-		if(st.sha)body.sha=st.sha;
-		const r=await gh('PUT',body);
+		const body={message:'Update to-do',content:enc(todoToMd(S.lists))};
+		if(S.sha)body.sha=S.sha;
+		const r=await gh(sp,'PUT',body);
 		if(r.status===409||r.status===422){
 			// changed somewhere else since the last sync
-			const g=await gh('GET');
+			const g=await gh(sp,'GET');
 			if(!g.ok)throw new Error(await why(g));
 			const j=await g.json();
-			conflict={sha:j.sha,lists:mdToTodo(dec(j.content))};
+			if(S===st)conflict={sha:j.sha,lists:mdToTodo(dec(j.content))};
 		}else if(!r.ok){
 			throw new Error(await why(r));
 		}else{
 			const j=await r.json();
-			st.sha=j.content.sha;
-			if(ver===at)st.dirty=false;
-			persist();
-			error='';
+			S.sha=j.content.sha;
+			if(S.rev===at)S.dirty=false;
+			persist(S,sp.id);
+			if(S===st)error='';
 		}
-	}catch(e){error=navigator.onLine?(e.message||String(e)):'';}
-	saving=false;
-	renderBanner();
-	showStatus();
-	if(st.dirty&&!conflict&&!error)schedule();
+	}catch(e){if(S===st)error=navigator.onLine?(e.message||String(e)):'';}
+	if(saving===sp.id)saving='';
+	if(S===st){
+		renderBanner();
+		showStatus();
+		if(S.dirty&&!conflict&&!error)schedule();
+	}
 }
-function schedule(){clearTimeout(saveTimer);saveTimer=setTimeout(push,700);}
-function changed(){ver++;st.dirty=true;persist();render();schedule();}
+function schedule(){clearTimeout(saveTimer);saveTimer=setTimeout(()=>push(),700);}
+function changed(){st.rev=(st.rev||0)+1;st.dirty=true;persist();render();if(linked())schedule();else showStatus();}
+
+function switchSpace(id){
+	if(id===cfg.active)return refreshAll();
+	clearTimeout(saveTimer);
+	const oldSp=space(),oldS=st;
+	persist(oldS,oldSp.id);
+	if(oldS.dirty&&linked(oldSp))push(oldSp,oldS);
+	cfg.active=id;
+	saveCfg();
+	st=loadData(id);
+	error='';
+	conflict=null;
+	refreshAll();
+	pull();
+}
+function refreshAll(){render();renderBanner();showStatus();}
 
 // ── rendering ────────────────────────────────────────────────────────────────
 function h(tag,props,...kids){
@@ -285,19 +354,22 @@ function h(tag,props,...kids){
 		if(v==null||v===false)continue;
 		if(k.startsWith('on'))el.addEventListener(k.slice(2),v);
 		else if(k==='style')Object.assign(el.style,v);
-		else if(k==='html')el.innerHTML=v;
 		else el.setAttribute(k,v===true?'':v);
 	}
 	for(const c of kids.flat())if(c!=null&&c!==false)el.append(c);
 	return el;
 }
-const svg=(d)=>{const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox','0 0 24 24');s.innerHTML=d;return s;};
+const svg=(d,cls)=>{const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox','0 0 24 24');if(cls)s.setAttribute('class',cls);s.innerHTML=d;return s;};
 const BIN='<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/>';
-const CHEV_L='<path d="M15 5l-7 7 7 7"/>',CHEV_R='<path d="M9 5l7 7-7 7"/>';
+const CHEV_L='<path d="M15 5l-7 7 7 7"/>',CHEV_R='<path d="M9 5l7 7-7 7"/>',CHECK='<path d="M5 12l5 5 9-10"/>';
+const PHONE='<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18h2"/>';
+const CLOUD='<path d="M7 19h10a4.5 4.5 0 0 0 .6-9 6 6 0 0 0-11.6 1.8A3.6 3.6 0 0 0 7 19z"/>';
 const GRIP='<circle cx="9" cy="6" r="1.8"/><circle cx="15" cy="6" r="1.8"/><circle cx="9" cy="12" r="1.8"/><circle cx="15" cy="12" r="1.8"/><circle cx="9" cy="18" r="1.8"/><circle cx="15" cy="18" r="1.8"/>';
+const kindIcon=(sp)=>svg(sp.kind==='github'?CLOUD:PHONE,'ic');
 
 function render(){
 	openSwipe=null;
+	document.getElementById('spacename').textContent=space().name;
 	const tabs=document.getElementById('tabs');
 	tabs.replaceChildren(...st.lists.map((L,li)=>h('button',{class:'tab'+(li===st.cur?' on':''),onclick:()=>{st.cur=li;persist();render();}},
 		L.title,h('span',{class:'n'},String(L.items.filter((x)=>!x.d).length)))),
@@ -334,13 +406,13 @@ function itemRow(L,x,i){
 const OPEN=92;
 let openSwipe=null;
 const closeOpen=()=>{if(openSwipe){const f=openSwipe;openSwipe=null;f();}};
-// a tap anywhere else only closes the open row, like iOS
-document.addEventListener('pointerdown',(e)=>{if(openSwipe&&!e.target.closest('.swipe.open')){closeOpen();swallow(document);}},true);
 function swallow(el){
 	const stop=(ev)=>{ev.stopPropagation();ev.preventDefault();};
 	el.addEventListener('click',stop,{capture:true});
 	setTimeout(()=>el.removeEventListener('click',stop,{capture:true}),350);
 }
+// a tap anywhere else only closes the open row, like iOS
+document.addEventListener('pointerdown',(e)=>{if(openSwipe&&!e.target.closest('.swipe.open')){closeOpen();swallow(document);}},true);
 function swiper(wrap,row,L,i){
 	let x0=0,y0=0,base=0,dx=0,mode='',id=null;
 	const set=(v,anim)=>{row.style.transition=anim?'':'none';row.style.transform=v?'translateX('+v+'px)':'';};
@@ -440,19 +512,22 @@ function dragger(row,L){
 
 function renderBanner(){
 	const b=document.getElementById('banner');
+	const upd=updateReady?h('div',{class:'banner'},h('div',null,'A new version of the app is ready.'),h('div',{class:'row'},h('button',{class:'btn main',onclick:()=>location.replace(location.pathname+'?v='+Date.now())},'Update now'))):null;
+	b.replaceChildren();
+	if(upd)b.append(upd);
+	const add=(el)=>b.append(el);
 	if(conflict){
-		b.replaceChildren(h('div',{class:'banner'},
-			h('div',null,'The list was changed on another device since this phone last synced. Which version do you want to keep?'),
+		add(h('div',{class:'banner'},
+			h('div',null,'This space was changed on another device since this phone last synced. Which version do you want to keep?'),
 			h('div',{class:'row'},
 				h('button',{class:'btn main',onclick:()=>{st.sha=conflict.sha;conflict=null;persist();push();}},'Keep this phone\'s list'),
-				h('button',{class:'btn',onclick:()=>{st.lists=conflict.lists.length?conflict.lists:DEFAULT_LISTS();st.sha=conflict.sha;st.dirty=false;conflict=null;persist();render();renderBanner();showStatus();}},'Use the other one'))));
+				h('button',{class:'btn',onclick:()=>{st.lists=conflict.lists.length?conflict.lists:DEFAULT_LISTS();st.sha=conflict.sha;st.dirty=false;conflict=null;persist();refreshAll();}},'Use the other one'))));
 		return;
 	}
-	if(error){
-		b.replaceChildren(h('div',{class:'banner err'},h('div',null,error),h('div',{class:'row'},h('button',{class:'btn',onclick:()=>{error='';pull();}},'Retry'),h('button',{class:'btn',onclick:()=>githubSheet(false)},'Settings'))));
+	if(error&&linked()){
+		add(h('div',{class:'banner err'},h('div',null,error),h('div',{class:'row'},h('button',{class:'btn',onclick:()=>{error='';pull();}},'Retry'),h('button',{class:'btn',onclick:()=>spaceEditor(space(),null)},'Space settings'))));
 		return;
 	}
-	b.replaceChildren();
 }
 
 // ── sheets ───────────────────────────────────────────────────────────────────
@@ -467,6 +542,8 @@ function sheet(o,...body){
 	document.body.append(veil);
 	return close;
 }
+const menuRow=(label,detail,fn,icon,cls)=>h('button',{class:'menurow'+(cls?' '+cls:''),onclick:fn},icon||null,h('span',null,label),detail?h('span',{class:'small'},detail):null,svg(CHEV_R));
+
 function itemSheet(li,i){
 	const L=st.lists[li];
 	const x=L.items[i];
@@ -524,64 +601,162 @@ function newList(){
 	const close=sheet('New list',name,h('div',{class:'row2'},h('button',{class:'btn',onclick:()=>close()},'Cancel'),h('button',{class:'btn main',onclick:add},'Add')));
 	name.focus();
 }
-function settingsSheet(){
-	const grid=h('div',{class:'themes'});
-	const paint=()=>grid.replaceChildren(...Object.keys(THEMES).map((n)=>{
-		const t=THEMES[n];
-		return h('button',{class:'theme'+((cfg.theme||'Plum')===n?' on':''),style:{background:t.card,color:t.head},onclick:()=>{cfg.theme=n;store('gtodo.cfg',cfg);applyTheme();paint();}},
-			h('span',{class:'sw'},h('i',{style:{background:t.bg}}),h('i',{style:{background:t.card3}}),h('i',{style:{background:t.accent}}),h('i',{style:{background:t.head}})),
-			n);
-	}));
-	paint();
-	const close=sheet('Settings',
-		h('div',{class:'lbl'},'Theme'),grid,
-		h('div',{class:'lbl'},'Sync'),
-		h('button',{class:'menurow',onclick:()=>{close();githubSheet(true);}},
-			h('span',null,'GitHub'),
-			h('span',{class:'small'},ready()?cfg.repo:'Not linked'),
-			svg(CHEV_R)),
-		h('div',{class:'lbl'},'File'),
-		h('button',{class:'menurow',onclick:()=>{close();exportFile();}},h('span',null,'Export to Files'),h('span',{class:'small'},'todo.md'),svg(CHEV_R)),
-		h('button',{class:'menurow',onclick:()=>{close();importFile();}},h('span',null,'Import from Files'),h('span',{class:'small'},'.md or .txt'),svg(CHEV_R)),
-		h('div',{class:'small'},'Without GitHub the list is kept inside this app on this phone only. Export now and then to keep a copy in any folder.'),
-		h('div',{class:'row2'},h('button',{class:'btn',onclick:()=>close()},'Done')));
+
+// spaces: the switcher under the title
+function spacesSheet(){
+	const close=sheet('Spaces',
+		h('div',{class:'menus'},cfg.spaces.map((sp)=>h('button',{class:'menurow'+(sp.id===cfg.active?' on':''),onclick:()=>{close();switchSpace(sp.id);}},
+			kindIcon(sp),
+			h('span',null,sp.name),
+			h('span',{class:'small'},sp.kind==='github'?(sp.repo||'GitHub'):'This phone'),
+			sp.id===cfg.active?svg(CHECK,'ok'):null))),
+		h('div',{class:'row2'},
+			h('button',{class:'btn',onclick:()=>{close();manageSpaces(spacesSheet);}},'Manage'),
+			h('button',{class:'btn main',onclick:()=>{close();spaceEditor(null,spacesSheet);}},'New space')));
 }
-function githubSheet(fromSettings){
-	const repo=h('input',{class:'inp',value:cfg.repo,placeholder:'username/repo',autocapitalize:'off',autocorrect:'off',spellcheck:'false'});
-	const token=h('input',{class:'inp',type:'password',value:cfg.token,placeholder:'github_pat_…',autocapitalize:'off',autocorrect:'off',spellcheck:'false'});
-	const path=h('input',{class:'inp',value:cfg.path,placeholder:'todo.md',autocapitalize:'off',autocorrect:'off',spellcheck:'false'});
-	const close=sheet({title:'GitHub',back:fromSettings?settingsSheet:null},
+function manageSpaces(back){
+	const close=sheet({title:'Spaces',back},
+		h('div',{class:'small'},'Each space is its own set of lists: one kept on this phone, or one synced with a GitHub repo, for example a private one for you and a shared one for the household.'),
+		h('div',{class:'menus'},cfg.spaces.map((sp)=>menuRow(sp.name,sp.kind==='github'?(sp.repo||'GitHub'):'This phone',()=>{close();spaceEditor(sp,()=>manageSpaces(back));},kindIcon(sp),sp.id===cfg.active?'on':''))),
+		h('div',{class:'row2'},h('button',{class:'btn main',onclick:()=>{close();spaceEditor(null,()=>manageSpaces(back));}},'New space')));
+}
+function spaceEditor(sp,back){
+	const isNew=!sp;
+	const ghOther=cfg.spaces.find((x)=>x.kind==='github'&&x.token);
+	let kind=sp?sp.kind:'local';
+	const off={autocapitalize:'off',autocorrect:'off',spellcheck:'false'};
+	const name=h('input',{class:'inp',value:sp?sp.name:'',placeholder:'Name, e.g. Household',autocomplete:'off'});
+	// repo + token look like a login to iOS, so Passwords can save and fill the token
+	const repo=h('input',Object.assign({class:'inp',name:'username',autocomplete:'username',value:sp?sp.repo:'',placeholder:'username/repo'},off));
+	const token=h('input',Object.assign({class:'inp',type:'password',name:'password',autocomplete:'current-password',value:sp?sp.token:(ghOther?ghOther.token:''),placeholder:'github_pat_…'},off));
+	const path=h('input',Object.assign({class:'inp',value:sp?sp.path:'todo.md',placeholder:'todo.md',autocomplete:'off'},off));
+	const ghBox=h('div',{class:'menus'},
 		h('div',{class:'lbl'},'Repo'),repo,
 		h('div',{class:'lbl'},'Token'),token,
 		h('div',{class:'lbl'},'File'),path,
-		h('div',{class:'small'},'The token stays on this device only. It is never written into the list or the page. Leave this empty to keep the list on this phone only.'),
-		ready()?h('button',{class:'btn danger',onclick:()=>{
-			if(!confirm('Stop syncing with GitHub? The list stays on this phone; the file on GitHub is not touched.'))return;
-			cfg=Object.assign(cfg,{token:''});
-			store('gtodo.cfg',cfg);
-			st.sha='';
-			st.dirty=false;
-			persist();
-			error='';
-			conflict=null;
-			close();
-			renderBanner();
-			showStatus();
-		}},'Unlink'):null,
+		h('div',{class:'small'},'The token stays on this device only. It is never written into the list or the page. Tap the token field to fill it from Passwords, or save it there when iOS offers.'+(isNew&&ghOther?' Filled in from '+ghOther.name+'; change it if this repo needs another one.':'')));
+	const seg=h('div',{class:'seg'});
+	const paint=()=>{
+		seg.replaceChildren(
+			h('button',{type:'button',class:kind==='local'?'on':'',onclick:()=>{kind='local';paint();}},svg(PHONE),'This phone'),
+			h('button',{type:'button',class:kind==='github'?'on':'',onclick:()=>{kind='github';paint();}},svg(CLOUD),'GitHub'));
+		ghBox.style.display=kind==='github'?'':'none';
+	};
+	paint();
+	const form=h('form',{class:'menus',autocomplete:'on',onsubmit:(e)=>{e.preventDefault();save();}});
+	const close=sheet({title:isNew?'New space':'Space',back},form);
+	form.append(
+		h('div',{class:'lbl'},'Name'),name,
+		h('div',{class:'lbl'},'Stored'),seg,
+		ghBox,
 		h('div',{class:'row2'},
-			h('button',{class:'btn',onclick:()=>{close();if(fromSettings)settingsSheet();}},'Cancel'),
-			h('button',{class:'btn main',onclick:()=>{
-				const repoV=repo.value.trim().replace(/^https?:\/\/github\.com\//,'').replace(/\/$/,'');
-				const pathV=path.value.trim()||'todo.md';
-				if(repoV!==cfg.repo||pathV!==cfg.path)st.sha='';
-				cfg=Object.assign(cfg,{repo:repoV,token:token.value.trim(),path:pathV});
-				store('gtodo.cfg',cfg);
-				error='';
-				conflict=null;
+			!isNew&&cfg.spaces.length>1?h('button',{type:'button',class:'btn danger',onclick:()=>{
+				if(!confirm('Delete the space '+sp.name+'? Its tasks on this phone are removed. Files on GitHub are not touched.'))return;
+				cfg.spaces=cfg.spaces.filter((x)=>x!==sp);
+				drop('gtodo.data.'+sp.id);
+				const wasActive=cfg.active===sp.id;
+				if(wasActive)cfg.active=cfg.spaces[0].id;
+				saveCfg();
 				close();
-				renderBanner();
-				pull();
-			}},'Save and sync')));
+				if(wasActive){st=loadData(cfg.active);error='';conflict=null;refreshAll();pull();}
+				if(back)back();
+			}},'Delete'):null,
+			h('button',{type:'submit',class:'btn main'},isNew?'Create':'Save')));
+	function save(){
+				const v={
+					name:name.value.trim()||(kind==='github'?'GitHub':'Phone'),
+					kind,
+					repo:repo.value.trim().replace(/^https?:\/\/github\.com\//,'').replace(/\.git$/,'').replace(/\/$/,''),
+					token:token.value.trim(),
+					path:path.value.trim()||'todo.md',
+				};
+				if(isNew){
+					const id=newId();
+					cfg.spaces.push(Object.assign({id},v));
+					saveCfg();
+					close();
+					switchSpace(id);
+					return;
+				}
+				const moved=v.kind!==sp.kind||v.repo!==sp.repo||v.path!==sp.path;
+				Object.assign(sp,v);
+				saveCfg();
+				const active=sp.id===cfg.active;
+				if(moved){
+					const S=active?st:loadData(sp.id);
+					S.sha='';
+					if(v.kind==='local')S.dirty=false;
+					persist(S,sp.id);
+				}
+				close();
+				if(active){error='';conflict=null;refreshAll();pull();}
+				else if(back)back();
+	}
+	if(isNew)name.focus();
+}
+
+function settingsSheet(){
+	const sp=space();
+	const close=sheet('Settings',
+		h('div',{class:'menus'},
+			menuRow('Spaces',cfg.spaces.length+(cfg.spaces.length>1?' spaces':' space'),()=>{close();manageSpaces(settingsSheet);}),
+			menuRow('Appearance',themeName(),()=>{close();appearanceSheet(settingsSheet);}),
+			menuRow('Import / Export',sp.name,()=>{close();fileSheet(settingsSheet);})),
+		h('div',{class:'small'},'Version '+APP_VERSION),
+		h('div',{class:'row2'},h('button',{class:'btn',onclick:()=>close()},'Done')));
+}
+
+function appearanceSheet(back){
+	const wheel=h('div',{class:'wheel','aria-label':'Theme hue'});
+	const knob=h('div',{class:'knob'});
+	const mini=h('div',{class:'wcenter'},
+		h('i',{style:{width:'64px',background:'var(--card3)'}}),
+		h('i',{style:{width:'50px',background:'var(--accent)'}}),
+		h('i',{style:{width:'38px',background:'var(--head)'}}));
+	wheel.append(h('div',{class:'ring'}),mini,knob);
+	const range=h('input',{class:'range',type:'range',min:0,max:200,value:Math.round(cfg.theme.s*100),'aria-label':'Colourfulness'});
+	const presets=h('div',{class:'presets'});
+	const place=()=>{
+		const a=cfg.theme.h*Math.PI/180,r=110-17;
+		knob.style.left=(110+r*Math.sin(a))+'px';
+		knob.style.top=(110-r*Math.cos(a))+'px';
+		knob.style.background=hsl(cfg.theme.h,62,56);
+		range.value=Math.round(cfg.theme.s*100);
+		presets.replaceChildren(...PRESETS.map((p)=>h('button',{class:'preset'+(p.h===cfg.theme.h&&p.s===cfg.theme.s?' on':''),style:{background:palette(p).card,color:palette(p).head},onclick:()=>set(p.h,p.s)},h('i',{style:{background:palette(p).accent}}),p.n)));
+	};
+	const set=(hh,ss)=>{cfg.theme={h:hh,s:ss};applyTheme();place();saveCfg();};
+	const pick=(e)=>{
+		const b=wheel.getBoundingClientRect();
+		const dx=e.clientX-(b.left+b.width/2),dy=e.clientY-(b.top+b.height/2);
+		set(Math.round((Math.atan2(dx,-dy)*180/Math.PI+360)%360),cfg.theme.s);
+	};
+	wheel.addEventListener('pointerdown',(e)=>{
+		e.preventDefault();
+		wheel.setPointerCapture(e.pointerId);
+		pick(e);
+		const mv=(ev)=>pick(ev);
+		const up=()=>{wheel.removeEventListener('pointermove',mv);wheel.removeEventListener('pointerup',up);wheel.removeEventListener('pointercancel',up);};
+		wheel.addEventListener('pointermove',mv);
+		wheel.addEventListener('pointerup',up);
+		wheel.addEventListener('pointercancel',up);
+	});
+	range.addEventListener('input',()=>set(cfg.theme.h,+range.value/100));
+	place();
+	const close=sheet({title:'Appearance',back},
+		h('div',{class:'small'},'Turn the wheel to pick a colour; every part of the app is shaded from it.'),
+		wheel,
+		h('div',{class:'lbl'},'Colourfulness'),range,
+		h('div',{class:'lbl'},'Presets'),presets,
+		h('div',{class:'row2'},h('button',{class:'btn',onclick:()=>close()},'Done')));
+}
+
+function fileSheet(back){
+	const sp=space();
+	const close=sheet({title:'Import / Export',back},
+		h('div',{class:'small'},'For the space '+sp.name+'. Export saves todo.md wherever you pick in Files; Import reads a .md or .txt file back in.'),
+		h('div',{class:'menus'},
+			menuRow('Export to Files','todo.md',()=>{close();exportFile();}),
+			menuRow('Import from Files','.md or .txt',()=>{close();importFile();})));
 }
 
 // ── file export / import ─────────────────────────────────────────────────────
@@ -612,11 +787,11 @@ function importFile(){
 		if(!lists.length){alert('No lists or tasks found in '+f.name+'.');return;}
 		const close=sheet('Import',
 			h('div',null,f.name+': '+lists.length+' list(s), '+n+' task(s).'),
-			h('div',{class:'small'},'Add keeps your current tasks and adds the ones not already there. Replace swaps the whole list for the file.'),
+			h('div',{class:'small'},'Add keeps your current tasks and adds the ones not already there. Replace swaps the whole space for the file.'),
 			h('div',{class:'row2'},
 				h('button',{class:'btn',onclick:()=>close()},'Cancel'),
 				h('button',{class:'btn',onclick:()=>{
-					if(!confirm('Replace all lists with '+f.name+'?'))return;
+					if(!confirm('Replace all lists in '+space().name+' with '+f.name+'?'))return;
 					st.lists=lists;
 					st.cur=0;
 					close();
@@ -637,6 +812,19 @@ function mergeLists(lists){
 	}
 }
 
+// ── updates: Home Screen apps keep the old page cached, so look for a newer one ─
+let updateReady=false;
+async function checkUpdate(){
+	if(updateReady||!location.protocol.startsWith('http'))return;
+	try{
+		const url=location.origin+location.pathname;
+		const r=await fetch(url,{cache:'reload'});
+		if(!r.ok)return;
+		const m=/const APP_VERSION='([^']+)'/.exec(await r.text());
+		if(m&&m[1]!==APP_VERSION){updateReady=true;renderBanner();}
+	}catch(e){}
+}
+
 // ── wiring ───────────────────────────────────────────────────────────────────
 document.getElementById('addbar').addEventListener('submit',(e)=>{
 	e.preventDefault();
@@ -648,15 +836,15 @@ document.getElementById('addbar').addEventListener('submit',(e)=>{
 	inp.value='';
 	changed();
 });
+document.getElementById('spacebtn').addEventListener('click',spacesSheet);
 document.getElementById('refresh').addEventListener('click',()=>{error='';pull();});
 document.getElementById('settings').addEventListener('click',settingsSheet);
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pull();});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){pull();checkUpdate();}});
 window.addEventListener('online',()=>{error='';pull();});
 applyTheme();
-render();
-renderBanner();
-showStatus();
+refreshAll();
 pull();
+checkUpdate();
 </script>
 </body>
 </html>
