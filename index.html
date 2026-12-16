@@ -154,9 +154,15 @@ body.adding .addbtn{box-shadow:none;width:44px;height:44px}
 .hdel.armed{background:#d0606a;padding:0 10px}
 .hdel.armed svg{stroke:#fff}
 @media (hover:hover) and (pointer:fine){.item:hover .hdel{display:flex}}
+#wall{display:none;position:fixed;top:0;left:0;right:0;height:100vh;height:100lvh;z-index:-1;background:center/cover no-repeat;pointer-events:none}
+#wall i{position:absolute;inset:0;background:var(--bg);opacity:var(--dimming,.55)}
+body.hasphoto{background:transparent}
+body.hasphoto #wall{display:block}
+body.hasphoto .empty,body.hasphoto .donehead,body.hasphoto .lhead{color:var(--head);text-shadow:0 1px 4px var(--edge),0 0 8px var(--edge)}
 </style>
 </head>
 <body>
+<div id="wall"><i></i></div>
 <div class="top">
 <header>
 	<button class="spacebtn" id="spacebtn" aria-label="Switch space"><span id="spacename">To-do</span><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
@@ -171,7 +177,7 @@ body.adding .addbtn{box-shadow:none;width:44px;height:44px}
 <form class="addbar" id="addbar"><input class="inp" id="newtask" placeholder="New task" autocomplete="off" enterkeyhint="enter"><button class="ib addbtn" id="fab" type="button" aria-label="New task"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></form>
 <script>
 'use strict';
-const APP_VERSION='12';
+const APP_VERSION='13';
 // ── markdown format (same as Data Maker's todomd.js) ─────────────────────────
 const COLOR_TAG=/\s*<!--\s*c:(#[0-9a-fA-F]{3,8})\s*-->\s*$/;
 const ITEM=/^[-*+]\s+(?:\[([ xX])\]\s*)?(.*)$/;
@@ -240,6 +246,68 @@ function applyTheme(){
 	if(m)m.setAttribute('content',p.bg);
 }
 const themeName=()=>{const p=PRESETS.find((x)=>x.h===cfg.theme.h&&x.s===cfg.theme.s);return p?p.n:'Custom';};
+
+// ── background photo: per device, in IndexedDB so it never crowds out the tasks ──
+let photoUrl='';
+const photoDB=(mode,fn)=>new Promise((res,rej)=>{
+	const o=indexedDB.open('gtodo',1);
+	o.onupgradeneeded=()=>o.result.createObjectStore('photo');
+	o.onerror=()=>rej(o.error);
+	o.onsuccess=()=>{
+		const db=o.result;
+		const tx=db.transaction('photo',mode);
+		const rq=fn(tx.objectStore('photo'));
+		tx.oncomplete=()=>{db.close();res(rq.result);};
+		tx.onabort=()=>{db.close();rej(tx.error);};
+	};
+});
+function showPhoto(blob){
+	if(photoUrl)URL.revokeObjectURL(photoUrl);
+	photoUrl=blob?URL.createObjectURL(blob):'';
+	document.getElementById('wall').style.backgroundImage=photoUrl?'url("'+photoUrl+'")':'';
+	document.body.classList.toggle('hasphoto',!!photoUrl);
+}
+const applyDim=()=>document.documentElement.style.setProperty('--dimming',(cfg.dim??55)/100);
+// a phone photo is several MB; scale it to screen size before keeping it
+function shrinkPhoto(file){
+	return new Promise((res,rej)=>{
+		const url=URL.createObjectURL(file);
+		const img=new Image();
+		img.onload=()=>{
+			const k=Math.min(1,2000/Math.max(img.naturalWidth,img.naturalHeight));
+			const c=document.createElement('canvas');
+			c.width=Math.round(img.naturalWidth*k);
+			c.height=Math.round(img.naturalHeight*k);
+			c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+			URL.revokeObjectURL(url);
+			c.toBlob((b)=>b?res(b):rej(new Error('no image')),'image/jpeg',0.85);
+		};
+		img.onerror=()=>{URL.revokeObjectURL(url);rej(new Error('unreadable'));};
+		img.src=url;
+	});
+}
+function choosePhoto(done){
+	const inp=h('input',{type:'file',accept:'image/*',style:{display:'none'}});
+	inp.addEventListener('change',async()=>{
+		const f=inp.files&&inp.files[0];
+		inp.remove();
+		if(!f)return;
+		let blob;
+		try{blob=await shrinkPhoto(f);}catch(e){alert('That file could not be read as a photo.');return;}
+		showPhoto(blob);
+		try{await photoDB('readwrite',(s)=>s.put(blob,'bg'));}catch(e){alert('The photo is showing, but this device would not save it.');}
+		done();
+	});
+	document.body.append(inp);
+	inp.click();
+}
+async function removePhoto(){
+	showPhoto(null);
+	try{await photoDB('readwrite',(s)=>s.delete('bg'));}catch(e){}
+}
+async function loadPhoto(){
+	try{const b=await photoDB('readonly',(s)=>s.get('bg'));if(b)showPhoto(b);}catch(e){}
+}
 
 // ── state: several spaces, each with its own lists and storage ───────────────
 const TASK_COLORS=['#d0606a','#e0913a','#e0c23a','#6fbf5a','#4f8fd6','#9a6aa6'];
@@ -838,11 +906,23 @@ function appearanceSheet(back){
 	});
 	range.addEventListener('input',()=>set(cfg.theme.h,+range.value/100));
 	place();
+	const photoBox=h('div',{class:'menus'});
+	const paintPhoto=()=>{
+		const dim=h('input',{class:'range',type:'range',min:0,max:90,value:cfg.dim??55,'aria-label':'Darken photo',oninput:()=>{cfg.dim=+dim.value;applyDim();saveCfg();}});
+		photoBox.replaceChildren(...[
+			h('div',{class:'row2'},
+				h('button',{class:'btn',onclick:()=>choosePhoto(paintPhoto)},photoUrl?'Change photo':'Choose photo'),
+				photoUrl?h('button',{class:'btn',onclick:async()=>{await removePhoto();paintPhoto();}},'Remove'):null),
+			photoUrl?h('div',{class:'lbl'},'Darken photo'):null,
+			photoUrl?dim:null].filter(Boolean));
+	};
+	paintPhoto();
 	const close=sheet({title:'Appearance',back},
 		h('div',{class:'small'},'Turn the wheel to pick a colour; every part of the app is shaded from it.'),
 		wheel,
 		h('div',{class:'lbl'},'Colourfulness'),range,
 		h('div',{class:'lbl'},'Presets'),presets,
+		h('div',{class:'lbl'},'Background photo'),photoBox,
 		h('div',{class:'row2'},h('button',{class:'btn',onclick:()=>close()},'Done')));
 }
 
@@ -959,6 +1039,8 @@ document.getElementById('settings').addEventListener('click',settingsSheet);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){pull();checkUpdate();}});
 window.addEventListener('online',()=>{error='';pull();});
 applyTheme();
+applyDim();
+loadPhoto();
 refreshAll();
 pull();
 checkUpdate();
